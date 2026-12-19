@@ -1,4 +1,5 @@
 using Microsoft.Data.Sqlite;
+using Cadence.Core;
 
 namespace Cadence.Core.Store;
 
