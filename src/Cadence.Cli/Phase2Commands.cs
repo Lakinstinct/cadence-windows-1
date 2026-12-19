@@ -165,5 +165,28 @@ public static class Phase2Commands
         configCmd.AddCommand(configCheck);
 
         root.AddCommand(configCmd);
+
+        // --- demo seed ---
+        var demoCmd = new Command("demo", "Demo data commands");
+        var demoSeedCmd = new Command("seed", "Seed October 2026 ACME demo data into an empty store");
+        demoSeedCmd.SetHandler(() =>
+        {
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db");
+            using var store = new StoreDb(dbPath);
+            try
+            {
+                Cadence.Core.Demo.DemoSeed.Seed(store);
+                Console.WriteLine("Demo data seeded: October 2026 ACME data loaded into " + dbPath);
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Demo seed failed: {ex.Message}");
+                Environment.ExitCode = 1;
+            }
+        });
+        demoCmd.AddCommand(demoSeedCmd);
+        root.AddCommand(demoCmd);
     }
 }
