@@ -1,7 +1,7 @@
 ﻿<Application x:Class="Cadence.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="MainWindow.xaml">
+             StartupUri="WindowRoot.xaml">
     <Application.Resources>
         <!-- Cadence design tokens: Segoe UI system font, Geist Mono for tickets/times/hashes -->
         <SolidColorBrush x:Key="MarkColor" Color="#0A84FF" />
@@ -10,7 +10,18 @@
         <SolidColorBrush x:Key="PanelBorder" Color="#3A3A3C" />
         <SolidColorBrush x:Key="TextPrimary" Color="#FFFFFF" />
         <SolidColorBrush x:Key="TextSecondary" Color="#8E8E93" />
+        <SolidColorBrush x:Key="TextTertiary" Color="#636366" />
         <SolidColorBrush x:Key="AccentColor" Color="#0A84FF" />
+        <SolidColorBrush x:Key="Accent" Color="#0A84FF" />
+        <SolidColorBrush x:Key="AccentSecondary" Color="#32D74B" />
+        <SolidColorBrush x:Key="AccentWarning" Color="#FF9F0A" />
+        <SolidColorBrush x:Key="AccentDanger" Color="#FF453A" />
+        <SolidColorBrush x:Key="Success" Color="#32D74B" />
+        <SolidColorBrush x:Key="Warning" Color="#FF9F0A" />
+        <SolidColorBrush x:Key="Error" Color="#FF453A" />
+        <SolidColorBrush x:Key="Surface" Color="#2C2C2E" />
+        <SolidColorBrush x:Key="SurfaceElevated" Color="#3A3A3C" />
+        <SolidColorBrush x:Key="Border" Color="#3A3A3C" />
         <FontFamily x:Key="SystemFont">Segoe UI</FontFamily>
         <FontFamily x:Key="MonoFont">Geist Mono</FontFamily>
     </Application.Resources>

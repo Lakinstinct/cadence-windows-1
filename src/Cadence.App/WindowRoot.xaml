@@ -1,0 +1,120 @@
+<Window x:Class="Cadence.App.WindowRoot"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:tokens="clr-namespace:Cadence.App.Tokens"
+        Title="Cadence"
+        Width="1100"
+        Height="700"
+        MinWidth="900"
+        MinHeight="600"
+        Background="{StaticResource PanelBackground}"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="{StaticResource SystemFont}"
+        KeyDown="Window_KeyDown"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <!-- Sidebar navigation -->
+        <Border Width="240" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1,0,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- App header -->
+                <Border Grid.Row="0" Padding="20,20,20,16">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Width="24" Height="24" Fill="{StaticResource Accent}" Margin="0,0,10,0" />
+                        <TextBlock Text="Cadence" FontSize="18" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Navigation items -->
+                <StackPanel Grid.Row="1" Margin="0,16,0,0">
+                    <Button x:Name="NavToday" Tag="today" Click="NavToday_Click"
+                            Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                            Padding="16,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"
+                            FontSize="14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static tokens:CadenceSymbols.Today}" FontSize="16" Margin="0,0,12,0" Foreground="{StaticResource Accent}" />
+                            <TextBlock Text="Today" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavLog" Tag="log" Click="NavLog_Click"
+                            Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                            Padding="16,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"
+                            FontSize="14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static tokens:CadenceSymbols.Log}" FontSize="16" Margin="0,0,12,0" />
+                            <TextBlock Text="Log" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavInsights" Tag="insights" Click="NavInsights_Click"
+                            Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                            Padding="16,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"
+                            FontSize="14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static tokens:CadenceSymbols.Insights}" FontSize="16" Margin="0,0,12,0" />
+                            <TextBlock Text="Insights" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavProof" Tag="proof" Click="NavProof_Click"
+                            Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                            Padding="16,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"
+                            FontSize="14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static tokens:CadenceSymbols.Proof}" FontSize="16" Margin="0,0,12,0" />
+                            <TextBlock Text="Proof" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavRecap" Tag="recap" Click="NavRecap_Click"
+                            Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                            Padding="16,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"
+                            FontSize="14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static tokens:CadenceSymbols.Recap}" FontSize="16" Margin="0,0,12,0" />
+                            <TextBlock Text="Recap" />
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="NavInbox" Tag="inbox" Click="NavInbox_Click"
+                            Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                            Padding="16,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimary}"
+                            FontSize="14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static tokens:CadenceSymbols.Inbox}" FontSize="16" Margin="0,0,12,0" />
+                            <TextBlock Text="Inbox" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Settings at bottom -->
+                <Border Grid.Row="2" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Margin="0,24,0,0">
+                    <Button x:Name="NavSettings" Tag="settings" Click="NavSettings_Click"
+                            Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
+                            Padding="16,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextSecondary}"
+                            FontSize="14">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{x:Static tokens:CadenceSymbols.Settings}" FontSize="16" Margin="0,0,12,0" />
+                            <TextBlock Text="Settings" />
+                        </StackPanel>
+                    </Button>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Content area -->
+        <Border Grid.Column="1" Background="{StaticResource Background}">
+            <ScrollViewer x:Name="ContentScroll" VerticalScrollBarVisibility="Auto">
+                <ContentControl x:Name="ContentArea" Margin="0" />
+            </ScrollViewer>
+        </Border>
+    </Grid>
+</Window>

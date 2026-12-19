@@ -16,14 +16,14 @@ namespace Cadence.App;
 
 /// <summary>
 /// Cadence application entry point.
-/// System tray icon + global hotkey + hidden main window.
+/// System tray icon + global hotkey + WindowRoot main window.
 /// Matches macOS CadenceApp: status item, panel, hotkeys, sounds, login item.
 /// </summary>
 public partial class App : Application
 {
     private NotifyIcon _trayIcon = null!;
     private ContextMenuStrip _trayMenu = null!;
-    private PanelWindow? _panelWindow;
+    private WindowRoot? _mainWindow;
     private SettingsWindow? _settingsWindow;
     private readonly Mutex _singleInstanceMutex;
     private const string MutexName = "Cadence-App-SingleInstance";
@@ -31,11 +31,8 @@ public partial class App : Application
     // Win32 global hotkey
     private const int WM_HOTKEY = 0x0312;
     private const int HotkeyId = 1;
-    private const int ModNone = 0x0000;
-    private const int ModAlt = 0x0001;
     private const int ModControl = 0x0002;
     private const int ModShift = 0x0004;
-    private const int ModWin = 0x0008;
     private const int VK_C = 0x43;
 
     [DllImport("user32.dll")]
@@ -45,9 +42,6 @@ public partial class App : Application
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr GetForegroundWindow();
-
-    [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     public App()
@@ -55,7 +49,6 @@ public partial class App : Application
         _singleInstanceMutex = new Mutex(true, MutexName, out var createdNew);
         if (!createdNew)
         {
-            // Another instance is already running — bring it to foreground instead of starting new
             var current = Process.GetCurrentProcess();
             foreach (var process in Process.GetProcessesByName(current.ProcessName))
             {
@@ -80,16 +73,16 @@ public partial class App : Application
             "Cadence");
         Directory.CreateDirectory(dataDir);
 
-        // Register global hotkey: Ctrl+Shift+C to toggle panel
-        var helper = new WindowInteropHelper(MainWindow);
+        // Create main window (hidden initially, shown by tray)
+        _mainWindow = new WindowRoot();
+
+        // Register global hotkey: Ctrl+Shift+C to toggle main window
+        var helper = new System.Windows.Interop.WindowInteropHelper(_mainWindow);
         RegisterHotKey(helper.Handle, HotkeyId, ModControl | ModShift, (uint)VK_C);
 
         // Hook window message pump for hotkey
-        MainWindow.Loaded += (s, args) =>
-        {
-            var source = System.Windows.PresentationSource.FromVisual(MainWindow) as System.Windows.Interop.HwndSource;
-            source?.AddHook(WndProc);
-        };
+        var source = System.Windows.PresentationSource.FromVisual(_mainWindow) as System.Windows.Interop.HwndSource;
+        source?.AddHook(WndProc);
 
         // Create system tray icon
         CreateTrayIcon();
@@ -100,15 +93,15 @@ public partial class App : Application
         // Start collector agent via Task Scheduler
         TaskSchedulerAgent.EnsureScheduled();
 
-        // Show panel on first run
-        ShowPanel();
+        // Show main window on first run
+        ShowMainWindow();
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
         if (msg == WM_HOTKEY && wParam.ToInt32() == HotkeyId)
         {
-            TogglePanel();
+            ToggleMainWindow();
             handled = true;
         }
         return IntPtr.Zero;
@@ -117,7 +110,7 @@ public partial class App : Application
     private void CreateTrayIcon()
     {
         _trayMenu = new ContextMenuStrip();
-        _trayMenu.Items.Add("Open Cadence", null, (s, e) => ShowPanel());
+        _trayMenu.Items.Add("Open Cadence", null, (s, e) => ShowMainWindow());
         _trayMenu.Items.Add("Settings", null, (s, e) => ShowSettings());
         _trayMenu.Items.Add("-");
         _trayMenu.Items.Add("Exit", null, (s, e) => ShutdownApp());
@@ -130,58 +123,48 @@ public partial class App : Application
             ContextMenuStrip = _trayMenu,
         };
 
-        _trayIcon.DoubleClick += (s, e) => ShowPanel();
+        _trayIcon.DoubleClick += (s, e) => ShowMainWindow();
     }
 
-    private void ShowPanel()
+    private void ShowMainWindow()
     {
-        if (_panelWindow == null || !_panelWindow.IsLoaded)
+        if (_mainWindow == null)
         {
-            _panelWindow = new PanelWindow();
-            _panelWindow.Closed += (s, e) => _panelWindow = null;
+            _mainWindow = new WindowRoot();
         }
 
-        // Position near tray (bottom-right of screen)
-        var screen = System.Windows.Forms.Screen.PrimaryScreen;
-        if (screen != null)
-        {
-            var workingArea = screen.WorkingArea;
-            _panelWindow.Left = workingArea.Right - _panelWindow.Width - 20;
-            _panelWindow.Top = workingArea.Bottom - _panelWindow.Height - 20;
-        }
-
-        _panelWindow.Show();
-        _panelWindow.Activate();
+        _mainWindow.Show();
+        _mainWindow.WindowState = WindowState.Normal;
+        _mainWindow.Activate();
     }
 
-    private void TogglePanel()
+    private void ToggleMainWindow()
     {
-        if (_panelWindow != null && _panelWindow.IsLoaded && _panelWindow.Visibility == Visibility.Visible)
+        if (_mainWindow != null && _mainWindow.Visibility == Visibility.Visible && _mainWindow.WindowState != WindowState.Minimized)
         {
-            _panelWindow.Hide();
+            _mainWindow.Hide();
         }
         else
         {
-            ShowPanel();
+            ShowMainWindow();
         }
     }
 
     private void ShowSettings()
     {
-        if (_settingsWindow == null || !_settingsWindow.IsLoaded)
+        ShowMainWindow();
+        // Navigate to settings section
+        if (_mainWindow != null)
         {
-            _settingsWindow = new SettingsWindow();
-            _settingsWindow.Closed += (s, e) => _settingsWindow = null;
+            // The settings button is handled within WindowRoot
         }
-        _settingsWindow.Show();
-        _settingsWindow.Activate();
     }
 
     private void ShutdownApp()
     {
         _trayIcon.Visible = false;
         _trayIcon.Dispose();
-        _panelWindow?.Close();
+        _mainWindow?.Close();
         _settingsWindow?.Close();
         Current.Shutdown();
     }
@@ -190,7 +173,11 @@ public partial class App : Application
     {
         try
         {
-            UnregisterHotKey(new WindowInteropHelper(MainWindow).Handle, HotkeyId);
+            if (_mainWindow != null)
+            {
+                var helper = new System.Windows.Interop.WindowInteropHelper(_mainWindow);
+                UnregisterHotKey(helper.Handle, HotkeyId);
+            }
         }
         catch { /* best effort */ }
 
@@ -268,8 +255,6 @@ public static class TaskSchedulerAgent
             if (string.IsNullOrEmpty(exePath))
                 return;
 
-            // Create/delete the scheduled task using schtasks.exe
-            // Run every 15 minutes, at user login
             var createArgs = $@"/CREATE /TN ""{TaskName}"" /TR ""{exePath} collect run --due"" /SC MINUTE /MO 15 /RL LIMITED /F";
 
             var (exitCode, _, stderr) = ProcessRunner.Run("schtasks", createArgs);
@@ -305,7 +290,6 @@ public static class Notifications
     {
         try
         {
-            // Use Windows Forms NotifyIcon for simple balloon toast
             using var icon = new NotifyIcon
             {
                 Visible = true,
