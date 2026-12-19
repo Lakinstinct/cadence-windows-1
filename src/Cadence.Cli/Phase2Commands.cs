@@ -188,5 +188,36 @@ public static class Phase2Commands
         });
         demoCmd.AddCommand(demoSeedCmd);
         root.AddCommand(demoCmd);
+
+        // --- backup run ---
+        var backupCmd = new Command("backup", "Backup commands");
+        var backupRunCmd = new Command("run", "Run today's backup (VACUUM INTO snapshot)");
+        backupRunCmd.SetHandler(() =>
+        {
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db");
+            var dir = System.IO.Path.GetDirectoryName(dbPath);
+            var backupDir = System.IO.Path.Combine(dir ?? string.Empty, "backups");
+            using var store = new StoreDb(dbPath);
+            var backups = new Cadence.Core.Backup.Backups(store, backupDir, TimeZoneInfo.Local.Id);
+            try
+            {
+                var result = backups.RunIfDue();
+                if (result.Created)
+                    Console.WriteLine($"Backup created: {result.File?.Path} ({result.Events} events, head {result.Head})");
+                else
+                    Console.WriteLine($"Backup already exists: {result.File?.Path}");
+                if (result.Pruned.Count > 0)
+                    Console.WriteLine($"Pruned {result.Pruned.Count} old backup(s)");
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Backup failed: {ex.Message}");
+                Environment.ExitCode = 1;
+            }
+        });
+        backupCmd.AddCommand(backupRunCmd);
+        root.AddCommand(backupCmd);
     }
 }

@@ -142,4 +142,59 @@ SELECT last_insert_rowid();";
             _disposed = true;
         }
     }
+
+    /// <summary>
+    /// VACUUM INTO for creating backup snapshots.
+    /// Matches macOS Cadence Backup backups using VACUUM INTO.
+    /// </summary>
+    public void VacuumInto(string targetPath)
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = $"VACUUM INTO '{targetPath.Replace("'", "''")}'";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// Query first row, mapping with a reader function.
+    /// </summary>
+    public T? QueryFirst<T>(string sql, Func<SqliteDataReader, T> map)
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = sql;
+        using var reader = cmd.ExecuteReader();
+        if (reader.Read())
+            return map(reader);
+        return default;
+    }
+
+    /// <summary>
+    /// Verify the hash chain integrity. Returns event count, head hash, and any problems.
+    /// Matches macOS Cadence Backup proof verification.
+    /// </summary>
+    public (long Events, string? Head, List<string> Problems) VerifyChain()
+    {
+        var problems = new List<string>();
+        long events = 0;
+        string? head = null;
+
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = "SELECT id, day, prev_hash, event_hash, occurred_at, origin, kind, payload_json FROM ledger ORDER BY id";
+        using var reader = cmd.ExecuteReader();
+
+        ulong? prevHash = null;
+        while (reader.Read())
+        {
+            events++;
+            var prevHashDb = (ulong)reader.GetInt64(2);
+            var eventHash = (ulong)reader.GetInt64(3);
+
+            if (prevHash.HasValue && prevHashDb != prevHash.Value)
+                problems.Add($"chain broken at event id {reader.GetInt64(0)}: prev_hash {prevHashDb:X} != expected {prevHash.Value:X}");
+
+            prevHash = eventHash;
+            head = eventHash.ToString("X16");
+        }
+
+        return (events, head, problems);
+    }
 }

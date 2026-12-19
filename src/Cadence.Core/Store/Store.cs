@@ -146,6 +146,14 @@ public sealed class Store : IDisposable
         Config = ConfigStore.Load(_configPath, TimeZoneInfo.Local.Id).Config;
     }
 
+    public void VacuumInto(string targetPath) => _store.VacuumInto(targetPath);
+
+    public T? QueryFirst<T>(string sql, Func<Microsoft.Data.Sqlite.SqliteDataReader, T> map) =>
+        _store.QueryFirst(sql, map);
+
+    public (long Events, string? Head, List<string> Problems) VerifyChain() =>
+        _store.VerifyChain();
+
     /// <summary>
     /// Loaded configuration (ticket pattern, reminders, collectors, etc.).
     /// Matches macOS Cadence Config.
