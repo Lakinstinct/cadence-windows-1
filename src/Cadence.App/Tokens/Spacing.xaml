@@ -21,11 +21,40 @@
     <sys:Double x:Key="SpaceSheetPadding">24</sys:Double>
     <sys:Double x:Key="SpaceWindowContent">16</sys:Double>
 
+    <!-- Thickness resources for common uniform spacing -->
+    <Thickness x:Key="ThicknessS2">2</Thickness>
+    <Thickness x:Key="ThicknessS4">4</Thickness>
+    <Thickness x:Key="ThicknessS6">6</Thickness>
+    <Thickness x:Key="ThicknessS8">8</Thickness>
+    <Thickness x:Key="ThicknessS12">12</Thickness>
+    <Thickness x:Key="ThicknessS16">16</Thickness>
+    <Thickness x:Key="ThicknessS20">20</Thickness>
+    <Thickness x:Key="ThicknessS24">24</Thickness>
+
+    <!-- Directional thickness (Left,Top,Right,Bottom) -->
+    <Thickness x:Key="ThicknessL0T0R24B0">0,0,24,0</Thickness>
+    <Thickness x:Key="ThicknessL0T0R0B4">0,0,0,4</Thickness>
+    <Thickness x:Key="ThicknessL0T8R0B0">0,8,0,0</Thickness>
+    <Thickness x:Key="ThicknessL0T0R0B16">0,0,0,16</Thickness>
+    <Thickness x:Key="ThicknessL0T0R12B0">0,0,12,0</Thickness>
+    <Thickness x:Key="ThicknessL0T0R0B8">0,0,0,8</Thickness>
+    <Thickness x:Key="ThicknessL0T4R0B0">0,4,0,0</Thickness>
+    <Thickness x:Key="ThicknessL0T12R0B0">0,12,0,0</Thickness>
+    <Thickness x:Key="ThicknessL16T0R0B0">16,0,0,0</Thickness>
+    <Thickness x:Key="ThicknessL24T24R24B24">24,24,24,24</Thickness>
+    <Thickness x:Key="ThicknessL8T0R0B0">8,0,0,0</Thickness>
+    <Thickness x:Key="ThicknessL0T0R8B0">0,0,8,0</Thickness>
+    <Thickness x:Key="ThicknessL24T16R24B24">24,16,24,24</Thickness>
+    <Thickness x:Key="ThicknessL0T4R8B0">0,4,8,0</Thickness>
+    <Thickness x:Key="ThicknessS0">0</Thickness>
+
     <!-- Corner radii -->
-    <sys:Double x:Key="RadiusCard">24</sys:Double>
-    <sys:Double x:Key="RadiusTile">16</sys:Double>
-    <sys:Double x:Key="RadiusControl">12</sys:Double>
-    <sys:Double x:Key="RadiusSmall">8</sys:Double>
+    <CornerRadius x:Key="RadiusCard">24</CornerRadius>
+    <CornerRadius x:Key="RadiusTile">16</CornerRadius>
+    <CornerRadius x:Key="RadiusControl">12</CornerRadius>
+    <CornerRadius x:Key="RadiusSmall">8</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">10</CornerRadius>
+    <CornerRadius x:Key="Radius6">6</CornerRadius>
 
     <!-- Component dimensions -->
     <sys:Double x:Key="SizeControlPrimary">40</sys:Double>
@@ -36,6 +65,8 @@
     <sys:Double x:Key="SizeTaskRow">40</sys:Double>
     <sys:Double x:Key="SizeSettingsRow">44</sys:Double>
     <sys:Double x:Key="SizeFoundRow">36</sys:Double>
+    <sys:Double x:Key="SizeDot">8</sys:Double>
+    <sys:Double x:Key="SizePebble">10</sys:Double>
 
     <!-- Card slots -->
     <sys:Double x:Key="SlotLabel">16</sys:Double>
