@@ -6,6 +6,8 @@ using Cadence.Core;
 using Cadence.Core.Parse;
 using Cadence.Core.Proof;
 using Cadence.Core.Store;
+using Cadence.Core.Collectors;
+using Cadence.MCP;
 
 namespace Cadence.Cli;
 
@@ -19,6 +21,7 @@ public class Program
         };
 
         Phase1Commands.Add(rootCommand);
+        Phase2Commands.Add(rootCommand);
 
         // Global --json option
         var jsonOption = new Option<bool>("--json", "Print JSON output instead of text");

@@ -1,0 +1,131 @@
+using System;
+using System.CommandLine;
+using System.Text.Json;
+using Cadence.Core;
+using Cadence.Core.Collectors;
+using Cadence.Core.Store;
+using Cadence.MCP;
+
+namespace Cadence.Cli;
+
+public static class Phase2Commands
+{
+    public static void Add(Command root)
+    {
+        // --- summary ---
+        var summaryCmd = new Command("summary", "Show summary of ledger entries");
+        var summaryDay = new Option<string?>("--day", "Day YYYY-MM-DD (default: today)");
+        var summaryJson = new Option<bool>("--json", "JSON output");
+        summaryCmd.AddOption(summaryDay);
+        summaryCmd.AddOption(summaryJson);
+        summaryCmd.SetHandler((string? day, bool json) =>
+        {
+            var d = day ?? Cadence.Core.Time.LocalDate.Today();
+            var store = new Store(System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db"));
+            var events = store.ReadLedger(d);
+
+            if (json)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    day = d,
+                    entry_count = events.Count,
+                    origins = new
+                    {
+                        observed = events.Count(e => e.Origin == EntryOrigin.Observed),
+                        collected = events.Count(e => e.Origin == EntryOrigin.Collected),
+                        agent = events.Count(e => e.Origin == EntryOrigin.Agent),
+                        self = events.Count(e => e.Origin == EntryOrigin.Self),
+                    },
+                    kinds = new
+                    {
+                        activity = events.Count(e => e.Kind == EntryKind.Activity),
+                        plan_task = events.Count(e => e.Kind == EntryKind.PlanTask),
+                        pull_request = events.Count(e => e.Kind == EntryKind.PullRequest),
+                        review = events.Count(e => e.Kind == EntryKind.Review),
+                        meeting = events.Count(e => e.Kind == EntryKind.Meeting),
+                        initiative = events.Count(e => e.Kind == EntryKind.Initiative),
+                        incident = events.Count(e => e.Kind == EntryKind.Incident),
+                        genai = events.Count(e => e.Kind == EntryKind.GenAI),
+                        leave = events.Count(e => e.Kind == EntryKind.Leave),
+                    },
+                    head_hash = store.GetHeadHash(),
+                }));
+            }
+            else
+            {
+                Console.WriteLine($"Summary for {d}: {events.Count} events");
+                Console.WriteLine($"  Observed: {events.Count(e => e.Origin == EntryOrigin.Observed)}");
+                Console.WriteLine($"  Collected: {events.Count(e => e.Origin == EntryOrigin.Collected)}");
+                Console.WriteLine($"  Agent: {events.Count(e => e.Origin == EntryOrigin.Agent)}");
+                Console.WriteLine($"  Self: {events.Count(e => e.Origin == EntryOrigin.Self)}");
+                Console.WriteLine($"  Head hash: {store.GetHeadHash()}");
+            }
+        }, summaryDay, summaryJson);
+        root.AddCommand(summaryCmd);
+
+        // --- collect run ---
+        var collectCmd = new Command("collect", "Run collectors");
+        var runCmd = new Command("run", "Run due collectors for a day");
+        var runDay = new Option<string?>("--day", "Day YYYY-MM-DD (default: today)");
+        var runCollector = new Option<string?>("--collector", "Run only this collector (github, transcripts)");
+        var runJson = new Option<bool>("--json", "JSON output");
+        runCmd.AddOption(runDay);
+        runCmd.AddOption(runCollector);
+        runCmd.AddOption(runJson);
+        runCmd.SetHandler((string? day, string? collector, bool json) =>
+        {
+            var d = day ?? Cadence.Core.Time.LocalDate.Today();
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db");
+            var store = new Store(dbPath);
+
+            var collectors = new List<ICollector>
+            {
+                new GitHubCollector(),
+                new TranscriptsCollector(),
+            };
+
+            var runner = new CollectorRunner(store, collectors);
+            List<CollectorResult> results;
+
+            if (!string.IsNullOrEmpty(collector))
+                results = new List<CollectorResult> { runner.RunCollector(collector, d) };
+            else
+                results = runner.RunDue(d);
+
+            if (json)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(results, new JsonSerializerOptions { WriteIndented = true }));
+            }
+            else
+            {
+                foreach (var r in results)
+                {
+                    Console.WriteLine($"[{r.Collector}] {(r.Success ? "OK" : "FAIL")} - {r.Entries.Count} entries{(r.Error != null ? $" ({r.Error})" : "")}");
+                }
+            }
+        }, runDay, runCollector, runJson);
+        collectCmd.AddCommand(runCmd);
+        root.AddCommand(collectCmd);
+
+        // --- mcp ---
+        var mcpCmd = new Command("mcp", "Run MCP server over stdio (no listener)");
+        mcpCmd.SetHandler(() =>
+        {
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db");
+            var dir = System.IO.Path.GetDirectoryName(dbPath);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+
+            using var server = new CadenceMcpServer(dbPath);
+            server.Run();
+        });
+        root.AddCommand(mcpCmd);
+    }
+}
