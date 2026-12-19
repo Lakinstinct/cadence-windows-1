@@ -43,3 +43,4 @@ public static class Witness
         return Generate(headHash) == code;
     }
 }
+}
