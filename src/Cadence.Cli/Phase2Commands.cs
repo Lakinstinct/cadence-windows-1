@@ -217,6 +217,85 @@ public static class Phase2Commands
             }
         });
         backupCmd.AddCommand(backupRunCmd);
+
+        // --- backup list ---
+        var backupListCmd = new Command("list", "List backup files with verification status");
+        var backupListVerify = new Option<bool>("--verify", "Verify each backup's integrity") { IsRequired = false };
+        backupListCmd.AddOption(backupListVerify);
+        backupListCmd.SetHandler((bool verify) =>
+        {
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db");
+            var dir = System.IO.Path.GetDirectoryName(dbPath);
+            var backupDir = System.IO.Path.Combine(dir ?? string.Empty, "backups");
+            var backups = new Cadence.Core.Backup.Backups(dbPath, backupDir, TimeZoneInfo.Local.Id);
+            try
+            {
+                var files = backups.List(verify);
+                if (files.Count == 0)
+                {
+                    Console.WriteLine("No backups found.");
+                    return;
+                }
+                Console.WriteLine($"Day       Path                                  Bytes   Status");
+                Console.WriteLine($"--------  ------------------------------------  ------  ------");
+                foreach (var f in files)
+                {
+                    var status = f.Check?.Ok == true ? "OK" : (f.Check?.Ok == false ? "FAIL" : "unchecked");
+                    var bytes = f.Bytes.ToString("N0");
+                    Console.WriteLine($"{f.Day,-10} {f.Path,-36} {bytes,8}  {status}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("Backup list failed: " + ex.ToString());
+                Environment.ExitCode = 1;
+            }
+        }, backupListVerify);
+        backupCmd.AddCommand(backupListCmd);
+
+        // --- backup verify ---
+        var backupVerifyCmd = new Command("verify", "Verify a specific backup file's integrity");
+        var backupVerifyFile = new Argument<string>("file", "Path to the backup .db file");
+        backupVerifyCmd.AddArgument(backupVerifyFile);
+        backupVerifyCmd.SetHandler((string file) =>
+        {
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db");
+            var dir = System.IO.Path.GetDirectoryName(dbPath);
+            var backupDir = System.IO.Path.Combine(dir ?? string.Empty, "backups");
+            var backups = new Cadence.Core.Backup.Backups(dbPath, backupDir, TimeZoneInfo.Local.Id);
+            try
+            {
+                var target = System.IO.Path.GetFullPath(file);
+                var entry = backups.List().FirstOrDefault(f => System.IO.Path.GetFullPath(f.Path) == target);
+                if (entry == null)
+                {
+                    Console.Error.WriteLine($"Backup not found: {file}");
+                    Environment.ExitCode = 1;
+                    return;
+                }
+                var check = backups.Verify(entry);
+                if (check.Ok)
+                    Console.WriteLine($"VERIFIED: {entry.Path} ({check.Events} events, head {check.Head})");
+                else
+                {
+                    Console.Error.WriteLine($"INVALID: {entry.Path}");
+                    foreach (var p in check.Problems)
+                        Console.Error.WriteLine($"  - {p}");
+                    Environment.ExitCode = 1;
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("Backup verify failed: " + ex.ToString());
+                Environment.ExitCode = 1;
+            }
+        }, backupVerifyFile);
+        backupCmd.AddCommand(backupVerifyCmd);
+
         root.AddCommand(backupCmd);
     }
 }
