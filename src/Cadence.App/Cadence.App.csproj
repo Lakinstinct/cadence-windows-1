@@ -8,6 +8,7 @@
     <RootNamespace>Cadence.App</RootNamespace>
     <AssemblyName>Cadence</AssemblyName>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
 
   <ItemGroup>

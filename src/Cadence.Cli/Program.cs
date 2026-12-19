@@ -14,6 +14,7 @@ namespace Cadence.Cli;
 
 public class Program
 {
+    [STAThread]
     public static int Main(string[] args)
     {
         var rootCommand = new RootCommand("cadence - local work log (Windows port of Cadence)")
@@ -23,6 +24,7 @@ public class Program
 
         Phase1Commands.Add(rootCommand);
         Phase2Commands.Add(rootCommand);
+        Phase3Commands.Add(rootCommand);
 
         // Global --json option
         var jsonOption = new Option<bool>("--json", "Print JSON output instead of text");
