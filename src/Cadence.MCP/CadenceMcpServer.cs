@@ -47,7 +47,7 @@ public sealed class CadenceMcpServer : IDisposable
 
         try
         {
-            var result = req.Method switch
+            JsonElement? result = req.Method switch
             {
                 "initialize" => HandleInitialize(req),
                 "initialized" => null, // notification, no response
@@ -107,7 +107,7 @@ public sealed class CadenceMcpServer : IDisposable
 
     private JsonElement HandleToolsList()
     {
-        var tools = new[]
+        dynamic[] tools =
         {
             new
             {
@@ -165,7 +165,7 @@ public sealed class CadenceMcpServer : IDisposable
             "cadence.log" => HandleLogTool(args),
             "cadence.plan.add" => HandlePlanAddTool(args),
             "cadence.read" => HandleReadTool(args),
-            _ => throw new McpException(JsonRpc.MethodNotFound, $"Unknown tool: {name}"),
+            _ => throw new McpException(McpErrors.MethodNotFound, $"Unknown tool: {name}"),
         };
 
         return JsonSerializer.SerializeToElement(new { content = new[] { new { type = "text", text = result } } });
@@ -193,9 +193,8 @@ public sealed class CadenceMcpServer : IDisposable
         var eventId = _store.AppendEvent(
             day, occurredAt,
             new Cadence.Core.Store.Actor { Id = "mcp-client", Type = "agent", Name = _clientName },
-            "activity.log",
-            JsonSerializer.Serialize(payload),
-            kind: EntryKind.Activity);
+            "entry.created",
+            JsonSerializer.Serialize(payload));
 
         return $"Logged: {candidate.Description}{(candidate.Ticket != null ? $" [{candidate.Ticket}]" : "")} (event {eventId})";
     }
@@ -216,9 +215,8 @@ public sealed class CadenceMcpServer : IDisposable
         var eventId = _store.AppendEvent(
             day, occurredAt,
             new Cadence.Core.Store.Actor { Id = "mcp-client", Type = "agent", Name = _clientName },
-            "plan.add",
-            JsonSerializer.Serialize(payload),
-            kind: EntryKind.PlanTask);
+            "plan.added",
+            JsonSerializer.Serialize(payload));
 
         return $"Plan added for {day}: {task} (event {eventId})";
     }
@@ -294,11 +292,12 @@ public sealed class CadenceMcpServer : IDisposable
     {
         var name = req.Params.GetProperty("name").GetString()!;
         if (name != "cadence.standup")
-            throw new McpException(JsonRpc.MethodNotFound, $"Unknown prompt: {name}");
+            throw new McpException(McpErrors.MethodNotFound, $"Unknown prompt: {name}");
 
         var day = Cadence.Core.Time.LocalDate.Today();
         var events = _store.ReadLedger(day);
-        var witness = Cadence.Core.Witness.Witness.Generate(_store.GetHeadHash());
+        var witness = _store.WitnessCheckpoint(day, Cadence.Core.Witness.Witness.StandUp,
+            new Cadence.Core.Store.Actor { Id = "mcp-client", Type = "agent", Name = _clientName });
 
         var text = $"Stand-up for {day}\nEvents: {events.Count}\nWitness: {witness}";
 

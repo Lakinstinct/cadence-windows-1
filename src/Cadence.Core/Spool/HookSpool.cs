@@ -147,10 +147,10 @@ public sealed class SpoolBacklog : IDisposable
 public sealed class SpoolDrain : IDisposable
 {
     private readonly HookSpool _spool;
-    private readonly Store _store;
+    private readonly Cadence.Core.Store.Store _store;
     private bool _disposed;
 
-    public SpoolDrain(HookSpool spool, Store store)
+    public SpoolDrain(HookSpool spool, Cadence.Core.Store.Store store)
     {
         _spool = spool;
         _store = store;

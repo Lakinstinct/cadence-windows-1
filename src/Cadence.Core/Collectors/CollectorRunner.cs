@@ -81,7 +81,6 @@ public sealed class CollectorRunner : IDisposable
                         new Cadence.Core.Store.Actor { Id = collector.Name, Type = "agent" },
                         $"collect.{collector.Name.ToLower()}",
                         JsonSerializer.Serialize(payload),
-                        kind: entry.Kind,
                         origin: entry.Origin);
                 }
 
@@ -138,7 +137,6 @@ public sealed class CollectorRunner : IDisposable
                     new Cadence.Core.Store.Actor { Id = name, Type = "agent" },
                     $"collect.{name.ToLower()}",
                     JsonSerializer.Serialize(payload),
-                    kind: entry.Kind,
                     origin: entry.Origin);
             }
 

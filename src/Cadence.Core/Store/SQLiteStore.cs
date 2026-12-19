@@ -126,6 +126,28 @@ SELECT last_insert_rowid();";
         return events;
     }
 
+    /// <summary>The newest event, or null when the ledger is empty. The witness rule reads it.</summary>
+    public LedgerEvent? ReadHead()
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = "SELECT id, day, prev_hash, event_hash, occurred_at, origin, kind, payload_json FROM ledger ORDER BY id DESC LIMIT 1";
+        using var reader = cmd.ExecuteReader();
+        if (!reader.Read())
+            return null;
+
+        return new LedgerEvent
+        {
+            Id = (ulong)reader.GetInt64(0),
+            Day = reader.GetString(1),
+            PrevHash = (ulong)reader.GetInt64(2),
+            EventHash = (ulong)reader.GetInt64(3),
+            OccurredAt = DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64(4)),
+            Origin = (EntryOrigin)reader.GetByte(5),
+            Kind = (EntryKind)reader.GetByte(6),
+            PayloadJson = reader.GetString(7),
+        };
+    }
+
     public ulong GetHeadHash()
     {
         using var cmd = _connection.CreateCommand();

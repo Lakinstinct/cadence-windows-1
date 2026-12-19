@@ -70,8 +70,7 @@ public sealed class DayMechanics
         var payloadJson = JsonSerializer.Serialize(payload);
 
         var eventId = _store.AppendEvent(
-            day, sealedAt, actor ?? new Actor { Id = "system", Type = "system" }, "day.seal", payloadJson,
-            kind: EntryKind.DaySealed);
+            day, sealedAt, actor ?? new Actor { Id = "system", Type = "system" }, "day.sealed", payloadJson);
 
         result.Success = true;
         result.EventId = eventId;
@@ -97,17 +96,19 @@ public sealed class DayMechanics
 
         var payload = new
         {
-            action = "slip",
+            type = "plan.resolved",
             day,
             task_id = taskId,
+            status = "slipped",
             reason = reason.ToString(),
+            reason_note = (string?)null,
+            links = Array.Empty<string>(),
             occurred_at = occurredAt.ToString("o"),
         };
         var payloadJson = JsonSerializer.Serialize(payload);
 
         var eventId = _store.AppendEvent(
-            day, occurredAt, actor ?? new Actor { Id = "system", Type = "system" }, "task.slip", payloadJson,
-            kind: EntryKind.TaskSlipped);
+            day, occurredAt, actor ?? new Actor { Id = "system", Type = "system" }, "plan.resolved", payloadJson);
 
         result.Success = true;
         result.EventId = eventId;
@@ -133,17 +134,19 @@ public sealed class DayMechanics
 
         var payload = new
         {
-            action = "drop",
+            type = "plan.resolved",
             day,
             task_id = taskId,
+            status = "dropped",
             reason = reason.ToString(),
+            reason_note = (string?)null,
+            links = Array.Empty<string>(),
             occurred_at = occurredAt.ToString("o"),
         };
         var payloadJson = JsonSerializer.Serialize(payload);
 
         var eventId = _store.AppendEvent(
-            day, occurredAt, actor ?? new Actor { Id = "system", Type = "system" }, "task.drop", payloadJson,
-            kind: EntryKind.TaskDropped);
+            day, occurredAt, actor ?? new Actor { Id = "system", Type = "system" }, "plan.resolved", payloadJson);
 
         result.Success = true;
         result.EventId = eventId;

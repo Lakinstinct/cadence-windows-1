@@ -11,35 +11,32 @@ namespace Cadence.Core.Witness
 /// </summary>
 public static class Witness
 {
-    /// <summary>
-    /// Crockford base32 alphabet: 32 characters, no ambiguous glyphs.
-    /// </summary>
-    private static readonly char[] Alphabet =
-        "0123456789ABCDEFGHJKMNPQRSTVWXYZ".ToCharArray();
+    /// <summary>The purpose the stand-up copy uses, as the Mac names it.</summary>
+    public const string StandUp = "stand-up";
 
     /// <summary>
-    /// Generate a 16-character witness code from a head hash.
-    /// Uses 16 distinct byte positions so the code never repeats in a pattern.
+    /// A witness code: the first 16 hex characters of a witness.checkpoint event's hash, lowercase.
+    /// Matches macOS Cadence Witness.code(of:), String(hash.prefix(16)).
+    /// The Mac keeps the whole 64-character hash; this port stores its 64-bit prefix, whose 8 bytes are the
+    /// first 8 digest bytes, so their hex is the same first 16 characters.
     /// </summary>
-    public static string Generate(ulong headHash)
+    public static string Code(ulong eventHash)
     {
-        var bytes = BitConverter.GetBytes(headHash);
-        var sb = new StringBuilder(16);
-        for (int i = 0; i < 16; i++)
-        {
-            var index = bytes[i % bytes.Length] % Alphabet.Length;
-            sb.Append(Alphabet[index]);
-        }
-        return sb.ToString();
+        var bytes = BitConverter.GetBytes(eventHash);
+        var text = new StringBuilder(16);
+        foreach (var b in bytes)
+            text.Append(b.ToString("x2"));
+        return text.ToString();
     }
 
     /// <summary>
-    /// Verify a witness code against a head hash.
+    /// Verify a witness code against an event hash.
     /// </summary>
-    public static bool Verify(string code, ulong headHash)
+    public static bool Verify(string code, ulong eventHash)
     {
         if (string.IsNullOrEmpty(code) || code.Length != 16)
             return false;
-        return Generate(headHash) == code;
+        return Code(eventHash) == code.ToLowerInvariant();
     }
+}
 }
