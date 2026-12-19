@@ -10,7 +10,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Cadence.Core\Cadence.Core.csproj" />
-    <ProjectReference Include="..\Cadence.Cli\Cadence.Cli.csproj" />
   </ItemGroup>
 
 </Project>

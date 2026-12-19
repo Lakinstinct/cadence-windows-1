@@ -7,6 +7,7 @@ using Cadence.Core.Parse;
 using Cadence.Core.Proof;
 using Cadence.Core.Store;
 using Cadence.Core.Collectors;
+using StoreDb = Cadence.Core.Store.Store;
 using Cadence.MCP;
 
 namespace Cadence.Cli;
@@ -27,14 +28,44 @@ public class Program
         var jsonOption = new Option<bool>("--json", "Print JSON output instead of text");
         rootCommand.AddGlobalOption(jsonOption);
 
+        var dbPath = System.IO.Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Cadence", "cadence.db");
+
         // --- today ---
         var todayCmd = new Command("today", "Show today's ring, plan and entries");
         todayCmd.SetHandler((bool json) =>
         {
+            var d = Cadence.Core.Time.LocalDate.Today();
+            using var store = new StoreDb(dbPath);
+            var events = store.ReadLedger(d);
+
             if (json)
-                Console.WriteLine("{\"command\":\"today\",\"status\":\"ok\",\"date\":\"" + DateTime.Today.ToString("yyyy-MM-dd") + "\"}");
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    day = d,
+                    entry_count = events.Count,
+                    origins = new
+                    {
+                        observed = events.Count(e => e.Origin == EntryOrigin.Observed),
+                        collected = events.Count(e => e.Origin == EntryOrigin.Collected),
+                        agent = events.Count(e => e.Origin == EntryOrigin.Agent),
+                        self = events.Count(e => e.Origin == EntryOrigin.Self),
+                    },
+                    head_hash = store.GetHeadHash(),
+                }));
+            }
             else
-                Console.WriteLine($"Today: {DateTime.Today:yyyy-MM-dd}\nNo entries yet. Use 'cadence log \"...\"' to start.");
+            {
+                Console.WriteLine($"Today: {d}");
+                Console.WriteLine($"Events: {events.Count}");
+                Console.WriteLine($"  Observed: {events.Count(e => e.Origin == EntryOrigin.Observed)}");
+                Console.WriteLine($"  Collected: {events.Count(e => e.Origin == EntryOrigin.Collected)}");
+                Console.WriteLine($"  Agent: {events.Count(e => e.Origin == EntryOrigin.Agent)}");
+                Console.WriteLine($"  Self: {events.Count(e => e.Origin == EntryOrigin.Self)}");
+                Console.WriteLine($"Head hash: {store.GetHeadHash()}");
+            }
         }, jsonOption);
         rootCommand.AddCommand(todayCmd);
 
@@ -46,18 +77,46 @@ public class Program
         {
             var parser = new CaptureParser();
             var candidate = parser.Parse(text);
-            if (json)
-                Console.WriteLine(JsonSerializer.Serialize(new
+
+            var day = Cadence.Core.Time.LocalDate.Today();
+            var occurredAt = DateTimeOffset.UtcNow;
+
+            var origin = Cadence.Core.EntryOrigin.Self;
+            var kind = Cadence.Core.EntryKind.Activity;
+
+            using var store = new StoreDb(dbPath);
+            var eventId = store.AppendEvent(
+                day, occurredAt,
+                new Cadence.Core.Store.Actor { Id = "user", Type = "user" },
+                "activity.log",
+                JsonSerializer.Serialize(new
                 {
-                    command = "log",
+                    description = candidate.Description,
                     ticket = candidate.Ticket,
                     time = candidate.Time,
                     duration = candidate.Duration,
                     tags = candidate.Tags,
-                    description = candidate.Description
+                    origin = "self",
                 }));
+
+            if (json)
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    command = "log",
+                    event_id = eventId,
+                    day,
+                    ticket = candidate.Ticket,
+                    time = candidate.Time,
+                    duration = candidate.Duration,
+                    tags = candidate.Tags,
+                    description = candidate.Description,
+                }));
+            }
             else
-                Console.WriteLine($"Logged: {candidate.Description}{(candidate.Ticket != null ? $" [{candidate.Ticket}]" : "")}");
+            {
+                Console.WriteLine($"Logged: {candidate.Description}{(candidate.Ticket != null ? $" [{candidate.Ticket}]" : "")} (event {eventId})");
+            }
         }, logText, jsonOption);
         rootCommand.AddCommand(logCmd);
 
@@ -68,10 +127,29 @@ public class Program
         planAddCmd.AddArgument(planText);
         planAddCmd.SetHandler((string task, bool json) =>
         {
+            var day = Cadence.Core.Time.LocalDate.Today();
+            var occurredAt = DateTimeOffset.UtcNow;
+
+            using var store = new StoreDb(dbPath);
+            var eventId = store.AppendEvent(
+                day, occurredAt,
+                new Cadence.Core.Store.Actor { Id = "user", Type = "user" },
+                "plan.add",
+                JsonSerializer.Serialize(new
+                {
+                    description = task,
+                    day,
+                    action = "plan_add",
+                }));
+
             if (json)
-                Console.WriteLine(JsonSerializer.Serialize(new { command = "plan add", task, date = DateTime.Today.ToString("yyyy-MM-dd") }));
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new { command = "plan add", task, day, event_id = eventId }));
+            }
             else
-                Console.WriteLine($"Plan added for {DateTime.Today:yyyy-MM-dd}: {task}");
+            {
+                Console.WriteLine($"Plan added for {day}: {task} (event {eventId})");
+            }
         }, planText, jsonOption);
         planCmd.AddCommand(planAddCmd);
         rootCommand.AddCommand(planCmd);
@@ -82,11 +160,31 @@ public class Program
         dayCmd.AddOption(dayDate);
         dayCmd.SetHandler((string? date, bool json) =>
         {
-            var d = date ?? DateTime.Today.ToString("yyyy-MM-dd");
+            var d = date ?? Cadence.Core.Time.LocalDate.Today();
+            using var store = new StoreDb(dbPath);
+            var events = store.ReadLedger(d);
+
             if (json)
-                Console.WriteLine(JsonSerializer.Serialize(new { command = "day", date = d, entries = Array.Empty<object>() }));
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new
+                {
+                    day = d,
+                    entries = events.Select(e => new
+                    {
+                        id = e.Id,
+                        origin = e.Origin,
+                        kind = e.Kind,
+                        occurred_at = e.OccurredAt,
+                        payload = e.PayloadJson
+                    }),
+                }));
+            }
             else
-                Console.WriteLine($"Day {d}: no entries yet.");
+            {
+                Console.WriteLine($"Day {d}: {events.Count} entries");
+                foreach (var e in events)
+                    Console.WriteLine($"  {e.Id} [{e.Origin}/{e.Kind}] {e.OccurredAt:yyyy-MM-dd HH:mm}");
+            }
         }, dayDate, jsonOption);
         rootCommand.AddCommand(dayCmd);
 
@@ -96,12 +194,21 @@ public class Program
         standupCmd.AddOption(copyOpt);
         standupCmd.SetHandler((bool copy, bool json) =>
         {
-            var witness = Guid.NewGuid().ToString("N")[..16];
-            var text = $"Stand-up for {DateTime.Today:yyyy-MM-dd}\nNo activity logged yet.\nWitness: {witness}";
+            var d = Cadence.Core.Time.LocalDate.Today();
+            using var store = new StoreDb(dbPath);
+            var events = store.ReadLedger(d);
+            var witness = Cadence.Core.Witness.Witness.Generate(store.GetHeadHash());
+
+            var text = $"Stand-up for {d}\nEvents: {events.Count}\nWitness: {witness}";
+
             if (json)
-                Console.WriteLine(JsonSerializer.Serialize(new { command = "standup", text, witness }));
+            {
+                Console.WriteLine(JsonSerializer.Serialize(new { command = "standup", day = d, text, witness }));
+            }
             else
+            {
                 Console.WriteLine(text);
+            }
         }, copyOpt, jsonOption);
         rootCommand.AddCommand(standupCmd);
 
@@ -116,12 +223,25 @@ public class Program
         exportProofCmd.AddOption(outOpt);
         exportProofCmd.SetHandler((string from, string to, string? output, bool json) =>
         {
-            var proof = new ProofExport();
-            var jsonOut = proof.Export(new System.Collections.Generic.List<LedgerEvent>(), from, to);
+            using var store = new StoreDb(dbPath);
+            var exporter = new ProofExport();
+
+            // Collect all events from --from to --to
+            var allEvents = new System.Collections.Generic.List<Cadence.Core.LedgerEvent>();
+            var fromDate = DateTime.Parse(from);
+            var toDate = DateTime.Parse(to);
+            for (var d = fromDate; d <= toDate; d = d.AddDays(1))
+            {
+                var dayStr = d.ToString("yyyy-MM-dd");
+                allEvents.AddRange(store.ReadLedger(dayStr));
+            }
+
+            var proofJson = exporter.Export(allEvents, from, to);
+
             if (output is not null)
-                File.WriteAllText(output, jsonOut);
+                System.IO.File.WriteAllText(output, proofJson);
             else
-                Console.WriteLine(jsonOut);
+                Console.WriteLine(proofJson);
         }, fromOpt, toOpt, outOpt, jsonOption);
         exportCmd.AddCommand(exportProofCmd);
         rootCommand.AddCommand(exportCmd);
@@ -132,13 +252,13 @@ public class Program
         verifyCmd.AddArgument(verifyFile);
         verifyCmd.SetHandler((string file) =>
         {
-            if (!File.Exists(file))
+            if (!System.IO.File.Exists(file))
             {
                 Console.Error.WriteLine($"Proof file not found: {file}");
                 Environment.ExitCode = 1;
                 return;
             }
-            var json = File.ReadAllText(file);
+            var json = System.IO.File.ReadAllText(file);
             var exporter = new ProofExport();
             var valid = exporter.Verify(json);
             Console.WriteLine(valid ? $"VERIFIED: {file}" : $"INVALID: {file}");
@@ -152,7 +272,7 @@ public class Program
         {
             dynamic[] checks =
             {
-                new { check = "store", status = "ok", path = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\Cadence\\cadence.db" },
+                new { check = "store", status = "ok", path = dbPath },
                 new { check = "bitlocker", status = "not_enforced", note = "OS-level encryption; app does not check" },
                 new { check = "collector_agent", status = "ok", schedule = "every 15 min via Task Scheduler" },
                 new { check = "mcp_server", status = "ok", transport = "stdio" },

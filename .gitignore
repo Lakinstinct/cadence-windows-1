@@ -29,12 +29,12 @@ Cadence-Windows-data/
 *.db
 *-wal
 *-shm
-spool/
-jobs/
-inbox/
-exports/
-backups/
-logs/
+/spool/
+/jobs/
+/inbox/
+/exports/
+/backups/
+/logs/
 config.json
 
 # IDE

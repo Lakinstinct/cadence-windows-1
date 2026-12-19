@@ -14,9 +14,10 @@ public sealed class SQLiteStore : IDisposable
 
     public SQLiteStore(string dbPath)
     {
-        var dbDir = Path.GetDirectoryName(dbPath);
-        if (!string.IsNullOrEmpty(dbDir))
-            Directory.CreateDirectory(dbDir);
+        // Create the database directory if it doesn't exist
+        var dir = System.IO.Path.GetDirectoryName(dbPath);
+        if (!string.IsNullOrEmpty(dir) && !System.IO.Directory.Exists(dir))
+            System.IO.Directory.CreateDirectory(dir);
 
         var connectionString = new SqliteConnectionStringBuilder
         {
