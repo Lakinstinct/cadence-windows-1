@@ -48,6 +48,8 @@ public sealed class DayMechanics
 
     /// <summary>
     /// Seal a day: append a seal event to the ledger.
+    /// All plan tasks must be resolved (done/slipped/dropped) before a day can seal.
+    /// Matches macOS Cadence Journal.DayMechanics.
     /// </summary>
     public SealResult Seal(string day, DateTimeOffset sealedAt, string? reason = null, Actor? actor = null)
     {
@@ -60,17 +62,34 @@ public sealed class DayMechanics
             return result;
         }
 
-        var payload = new
+        // All plan tasks must be resolved before sealing
+        var events = _store.ReadLedger(day);
+        var planEvents = events.Where(e => e.Kind == Cadence.Core.EntryKind.PlanTask).ToList();
+        var unresolved = planEvents.Where(e =>
+        {
+            var payload = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(e.PayloadJson);
+            return !payload.TryGetProperty("status", out var s) ||
+                   (s.GetString() != "done" && s.GetString() != "slipped" && s.GetString() != "dropped");
+        }).ToList();
+
+        if (unresolved.Count > 0)
+        {
+            result.Success = false;
+            result.Error = $"Cannot seal: {unresolved.Count} plan task{(unresolved.Count == 1 ? "" : "s")} not resolved";
+            return result;
+        }
+
+        var payload2 = new
         {
             action = "seal",
             day,
             reason,
             sealed_at = sealedAt.ToString("o"),
         };
-        var payloadJson = JsonSerializer.Serialize(payload);
+        var payloadJson2 = JsonSerializer.Serialize(payload2);
 
         var eventId = _store.AppendEvent(
-            day, sealedAt, actor ?? new Actor { Id = "system", Type = "system" }, "day.seal", payloadJson,
+            day, sealedAt, actor ?? new Actor { Id = "system", Type = "system" }, "day.seal", payloadJson2,
             kind: EntryKind.DaySealed);
 
         result.Success = true;

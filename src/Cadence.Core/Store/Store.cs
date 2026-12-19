@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Cadence.Core;
+using Cadence.Core.Config;
 
 namespace Cadence.Core.Store;
 
@@ -131,11 +132,32 @@ public sealed class Store : IDisposable
     private readonly SQLiteStore _store;
     private readonly StoreChangeDetector _detector;
     private bool _disposed;
+    private string? _configPath;
 
     public Store(string dbPath)
     {
         _store = new SQLiteStore(dbPath);
         _detector = new StoreChangeDetector(_store);
+
+        // Load config from the same folder as the database
+        var dir = System.IO.Path.GetDirectoryName(dbPath);
+        _configPath = System.IO.Path.Combine(dir ?? string.Empty, "config.json");
+        Config = ConfigStore.Load(_configPath, TimeZoneInfo.Local.Id).Config;
+    }
+
+    /// <summary>
+    /// Loaded configuration (ticket pattern, reminders, collectors, etc.).
+    /// Matches macOS Cadence Config.
+    /// </summary>
+    public Config Config { get; }
+
+    /// <summary>
+    /// Reload config from disk.
+    /// </summary>
+    public void ReloadConfig()
+    {
+        if (_configPath is not null)
+            Config = ConfigStore.Load(_configPath, TimeZoneInfo.Local.Id).Config;
     }
 
     public ulong AppendEvent(string day, DateTimeOffset occurredAt, Actor actor, string type, string payloadJson, EntryKind kind = EntryKind.Activity, EntryOrigin origin = EntryOrigin.Self)

@@ -135,5 +135,35 @@ public static class Phase2Commands
             server.Run();
         });
         root.AddCommand(mcpCmd);
+
+        // --- config ---
+        var configCmd = new Command("config", "View and edit Cadence configuration");
+        var configShow = new Command("show", "Show current configuration");
+        configShow.SetHandler(() =>
+        {
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db");
+            using var store = new StoreDb(dbPath);
+            Console.WriteLine(JsonSerializer.Serialize(store.Config, new JsonSerializerOptions { WriteIndented = true }));
+        });
+        configCmd.AddCommand(configShow);
+
+        var configCheck = new Command("check", "Check config file permissions");
+        configCheck.SetHandler(() =>
+        {
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Cadence", "cadence.db");
+            var dir = System.IO.Path.GetDirectoryName(dbPath);
+            var configPath = System.IO.Path.Combine(dir ?? string.Empty, "config.json");
+            var check = Cadence.Core.Config.ConfigStore.Check(configPath);
+            Console.WriteLine($"exists={check.Exists} owned={check.OwnedByUser} safe={check.Safe}");
+            if (check.Problem is not null)
+                Console.WriteLine($"problem: {check.Problem}");
+        });
+        configCmd.AddCommand(configCheck);
+
+        root.AddCommand(configCmd);
     }
 }
