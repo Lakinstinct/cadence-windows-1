@@ -92,5 +92,5 @@ public static class LocalDateHelper
 {
     public static string Today() => DateTimeOffset.UtcNow.ToString("yyyy-MM-dd");
     public static string TodayIn(TimeZoneInfo tz) =>
-        TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tz).ToString("yyyy-MM-dd");
+        TimeZoneInfo.ConvertTimeFromUtc(DateTimeOffset.UtcNow, tz).ToString("yyyy-MM-dd");
 }

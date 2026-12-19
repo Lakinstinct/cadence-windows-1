@@ -2,8 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Cadence.Core.Witness
-{
+namespace Cadence.Core.Witness;
 
 /// <summary>
 /// Witness codes: 16-character codes from the ledger head for stand-up verification.
@@ -44,9 +43,7 @@ public static class Witness
 /// Support helpers: process running for collectors, local date, day boundary, timestamp.
 /// Matches macOS Cadence Support.ProcessRunner, Time.LocalDate, Time.DayBoundary, Time.Timestamp.
 /// </summary>
-}
-namespace Cadence.Core.Support
-{
+namespace Cadence.Core.Support;
 
 public static class ProcessRunner
 {
@@ -66,10 +63,9 @@ public static class ProcessRunner
         };
 
         process.Start();
-        if (timeout.HasValue)
-            process.WaitForExit((int)timeout.Value.TotalMilliseconds);
-        else
-            process.WaitForExit();
+        var exited = timeout.HasValue
+            ? process.WaitForExit((int)timeout.Value.TotalMilliseconds)
+            : process.WaitForExit();
 
         var stdout = process.StandardOutput.ReadToEnd();
         var stderr = process.StandardError.ReadToEnd();
@@ -77,15 +73,14 @@ public static class ProcessRunner
         return (process.ExitCode, stdout, stderr);
     }
 }
-}
-namespace Cadence.Core.Time
-{
+
+namespace Cadence.Core.Time;
 
 public static class LocalDate
 {
     public static string Today(TimeZoneInfo? tz = null)
     {
-        var now = tz != null ? TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tz) : DateTimeOffset.UtcNow;
+        var now = tz != null ? TimeZoneInfo.ConvertTimeFromUtc(DateTimeOffset.UtcNow, tz) : DateTimeOffset.UtcNow;
         return now.ToString("yyyy-MM-dd");
     }
 }
@@ -105,5 +100,4 @@ public static class Timestamp
 {
     public static string NowIso() => DateTimeOffset.UtcNow.ToString("o");
     public static long NowUnixSeconds() => new DateTimeOffset(DateTime.UtcNow).ToUnixTimeSeconds();
-}
 }
