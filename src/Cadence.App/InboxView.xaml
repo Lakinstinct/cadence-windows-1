@@ -49,16 +49,18 @@
                                            FontFamily="{StaticResource MonoFont}" FontSize="10"
                                            Foreground="{StaticResource TextTertiary}" Margin="0,0,8,0" />
                                 <StackPanel Grid.Column="3" Orientation="Horizontal">
-                                    <Button Content="Edit" FontSize="11" Foreground="{StaticResource AccentColor}"
+                                    <Button x:Name="EditButton" Content="Edit" FontSize="11"
+                                            Foreground="{StaticResource AccentColor}"
                                             Background="Transparent" BorderThickness="0" Padding="8,4"
-                                            Margin="0,0,6,0" Cursor="Hand" />
-                                    <Button Content="Dismiss" FontSize="11" Foreground="{StaticResource TextSecondary}"
+                                            Margin="0,0,6,0" Cursor="Hand" Click="Edit_Click" />
+                                    <Button x:Name="DismissButton" Content="Dismiss" FontSize="11"
+                                            Foreground="{StaticResource TextSecondary}"
                                             Background="Transparent" BorderThickness="0" Padding="8,4"
-                                            Margin="0,0,6,0" Cursor="Hand" />
-                                    <Button Content="Accept" FontSize="11" FontWeight="SemiBold"
-                                            Foreground="{StaticResource AccentSecondary}"
+                                            Margin="0,0,6,0" Cursor="Hand" Click="Dismiss_Click" />
+                                    <Button x:Name="AcceptButton" Content="Accept" FontSize="11"
+                                            FontWeight="SemiBold" Foreground="{StaticResource AccentSecondary}"
                                             Background="Transparent" BorderThickness="0" Padding="8,4"
-                                            Cursor="Hand" />
+                                            Cursor="Hand" Click="Accept_Click" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -66,5 +68,17 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </ScrollViewer>
+
+        <!-- Empty state -->
+        <TextBlock x:Name="EmptyInbox" Text="Your inbox is empty. Proposed entries will appear here."
+                   FontSize="13" Foreground="{StaticResource TextSecondary}"
+                   Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
+                   Margin="24" />
+
+        <!-- Accept all -->
+        <Button x:Name="AcceptAllButton" Content="Accept all" FontSize="12" FontWeight="SemiBold"
+                Foreground="{StaticResource AccentColor}" Background="Transparent" BorderThickness="0"
+                Padding="0" Margin="0,16,0,0" Cursor="Hand" Click="AcceptAll_Click"
+                HorizontalAlignment="Left" Visibility="Collapsed" />
     </Grid>
 </UserControl>
