@@ -22,15 +22,15 @@
             <!-- Range segment -->
             <Border Padding="2" Background="{StaticResource Surface}" CornerRadius="16" Margin="0,0,0,16">
                 <StackPanel Orientation="Horizontal">
-                    <Button Content="Week" FontSize="13" FontWeight="SemiBold"
+                    <Button x:Name="RangeWeek" Content="Week" FontSize="13" FontWeight="SemiBold"
                             Foreground="{StaticResource TextPrimary}" Background="{StaticResource AccentColor}"
-                            BorderThickness="0" Padding="12,6" Cursor="Hand" />
-                    <Button Content="Month" FontSize="13" FontWeight="SemiBold"
+                            BorderThickness="0" Padding="12,6" Cursor="Hand" Click="RangeWeek_Click" />
+                    <Button x:Name="RangeMonth" Content="Month" FontSize="13" FontWeight="SemiBold"
                             Foreground="{StaticResource TextSecondary}" Background="Transparent"
-                            BorderThickness="0" Padding="12,6" Cursor="Hand" />
-                    <Button Content="Cycle" FontSize="13" FontWeight="SemiBold"
+                            BorderThickness="0" Padding="12,6" Cursor="Hand" Click="RangeMonth_Click" />
+                    <Button x:Name="RangeCycle" Content="Cycle" FontSize="13" FontWeight="SemiBold"
                             Foreground="{StaticResource TextSecondary}" Background="Transparent"
-                            BorderThickness="0" Padding="12,6" Cursor="Hand" />
+                            BorderThickness="0" Padding="12,6" Cursor="Hand" Click="RangeCycle_Click" />
                 </StackPanel>
             </Border>
 
@@ -48,8 +48,13 @@
                                 <StackPanel Grid.Column="0">
                                     <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold"
                                                Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4" />
-                                    <TextBlock Text="{Binding Number}" FontSize="34" FontWeight="Bold"
-                                               Foreground="{StaticResource TextPrimary}" />
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Number}" FontSize="34" FontWeight="Bold"
+                                                   Foreground="{StaticResource TextPrimary}" />
+                                        <TextBlock Text="{Binding Unit}" FontSize="16" FontWeight="Bold"
+                                                   Foreground="{StaticResource TextPrimary}"
+                                                   Margin="4,0,0,4" />
+                                    </StackPanel>
                                     <TextBlock Text="{Binding Claim}" FontSize="15"
                                                Foreground="{StaticResource TextPrimary}"
                                                TextWrapping="Wrap" Margin="0,4,0,0" />
@@ -69,6 +74,12 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <!-- Empty state -->
+            <TextBlock x:Name="EmptyState" Text="No insights yet. Log some work to see your patterns."
+                       FontSize="13" Foreground="{StaticResource TextSecondary}"
+                       Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
+                       Margin="24" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>
