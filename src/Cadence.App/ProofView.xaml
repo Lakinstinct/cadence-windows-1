@@ -25,7 +25,7 @@
                                Foreground="{StaticResource TextSecondary}" />
                     <Button Grid.Column="1" Content="Check a file" FontSize="12"
                             Foreground="{StaticResource TextSecondary}" Background="Transparent"
-                            BorderThickness="0" Padding="0" Cursor="Hand" />
+                            BorderThickness="0" Padding="0" Cursor="Hand" Click="CheckFile_Click" />
                 </Grid>
                 <TextBlock Text="Export and verify a signed record of your week" FontSize="20" FontWeight="Bold"
                            Foreground="{StaticResource TextPrimary}" Margin="0,4,0,0" />
@@ -54,8 +54,21 @@
                                    Margin="0,0,0,4" />
                         <TextBlock x:Name="CoverageValue" Text="—" FontSize="32" FontWeight="Bold"
                                    Foreground="{StaticResource TextPrimary}" />
-                        <TextBlock Text="2 of 5 workdays sealed" FontSize="12"
+                        <TextBlock x:Name="CoverageSentence" FontSize="12"
                                    Foreground="{StaticResource TextSecondary}" Margin="0,8,0,0" />
+                        <TextBlock x:Name="CoverageComparison" FontSize="12"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,8,0,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="This week" FontSize="11" FontWeight="SemiBold"
+                                    Foreground="{StaticResource AccentColor}" Background="Transparent"
+                                    BorderThickness="0" Padding="8,4" Cursor="Hand" />
+                            <Button Content="Month" FontSize="11" FontWeight="SemiBold"
+                                    Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                                    BorderThickness="0" Padding="8,4" Margin="8,0,0,0" Cursor="Hand" />
+                            <Button Content="Cycle" FontSize="11" FontWeight="SemiBold"
+                                    Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                                    BorderThickness="0" Padding="8,4" Margin="8,0,0,0" Cursor="Hand" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 
@@ -69,8 +82,17 @@
                                    Margin="0,0,0,4" />
                         <TextBlock x:Name="ManagerValue" Text="—" FontSize="32" FontWeight="Bold"
                                    Foreground="{StaticResource TextPrimary}" />
-                        <TextBlock Text="84 % of plan complete" FontSize="12"
+                        <TextBlock x:Name="ManagerComparison" FontSize="12"
                                    Foreground="{StaticResource TextSecondary}" Margin="0,8,0,0" />
+                        <Border CornerRadius="20" Background="{StaticResource AccentColor}" Padding="0">
+                        <Button x:Name="ExportButton" Content="Export and verify" FontSize="12"
+                                Foreground="{StaticResource TextPrimary}" Background="Transparent"
+                                BorderThickness="0" Padding="12,6" Cursor="Hand"
+                                Margin="0,12,0,0" Click="ExportButton_Click" />
+                        </Border>
+                        <TextBlock x:Name="ExportLimits" FontSize="11"
+                                   Foreground="{StaticResource TextTertiary}" Margin="0,8,0,0"
+                                   TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
 
@@ -84,7 +106,7 @@
                                    Margin="0,0,0,4" />
                         <TextBlock x:Name="CodesValue" Text="—" FontSize="32" FontWeight="Bold"
                                    Foreground="{StaticResource TextPrimary}" />
-                        <TextBlock Text="0 codes this week" FontSize="12"
+                        <TextBlock x:Name="CodesSentence" FontSize="12"
                                    Foreground="{StaticResource TextSecondary}" Margin="0,8,0,0" />
                     </StackPanel>
                 </Border>
@@ -97,13 +119,26 @@
                                    Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
                         <TextBlock Text="No network, local only" FontSize="15" Foreground="{StaticResource TextPrimary}"
                                    Margin="0,0,0,4" />
-                        <TextBlock Text="—" FontSize="32" FontWeight="Bold"
+                        <TextBlock x:Name="LeavesValue" Text="—" FontSize="32" FontWeight="Bold"
                                    Foreground="{StaticResource TextPrimary}" />
                         <TextBlock Text="Nothing is exported unless you choose to" FontSize="12"
                                    Foreground="{StaticResource TextSecondary}" Margin="0,8,0,0" />
+                        <Button Content="See approved sources" FontSize="11" FontWeight="SemiBold"
+                                Foreground="{StaticResource AccentColor}" Background="Transparent"
+                                BorderThickness="0" Padding="0" Cursor="Hand"
+                                Margin="0,12,0,0" Click="SeeSources_Click" />
                     </StackPanel>
                 </Border>
             </Grid>
+        </Border>
+
+        <!-- Outcome block -->
+        <Border x:Name="OutcomeBlock" Background="{StaticResource Surface}" CornerRadius="8"
+                Padding="16" Margin="0,16,0,0" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="OutcomeHead" FontSize="13" FontWeight="Bold" />
+                <TextBlock x:Name="OutcomeBody" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" />
+            </StackPanel>
         </Border>
     </Grid>
 </UserControl>

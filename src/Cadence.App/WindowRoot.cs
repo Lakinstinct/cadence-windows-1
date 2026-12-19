@@ -53,7 +53,7 @@ public partial class WindowRoot : Window
             "today" => new TodayView(_store),
             "log" => new LogView(_store),
             "insights" => new InsightsView(_store),
-            "proof" => new ProofView(),
+            "proof" => new ProofView(_store),
             "recap" => new RecapView(_store),
             "inbox" => new InboxView(_store),
             "settings" => new SettingsView(),
