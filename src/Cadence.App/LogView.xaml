@@ -5,9 +5,9 @@
              xmlns:d="http://schemas.openxmlformats.org/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignWidth="1100" d:DesignHeight="700"
-             Background="{StaticResource Background}"
-             FontFamily="{StaticResource SystemFont}">
-    <Grid Margin="24">
+             Background="{StaticResource ColorCanvas}"
+             FontFamily="{StaticResource TypeFamilySystem}">
+    <Grid Margin="{StaticResource ThicknessS24}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -15,21 +15,31 @@
         </Grid.RowDefinitions>
 
         <!-- Header: title + search -->
-        <Border Grid.Row="0" Padding="0,0,0,16">
+        <Border Grid.Row="0" Padding="{StaticResource ThicknessL0T0R0B16}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Log" FontSize="22" FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimary}" />
-                    <TextBlock Text="Everything, newest first, grouped by day" FontSize="13"
-                               Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" />
+                    <TextBlock Text="Log"
+                               Style="{StaticResource TypeClaim}"
+                               Foreground="{StaticResource ColorInk}" />
+                    <TextBlock Text="Everything, newest first, grouped by day"
+                               Style="{StaticResource TypeInput}"
+                               Foreground="{StaticResource ColorInk2}"
+                               Margin="{StaticResource ThicknessL0T4R0B0}" />
                 </StackPanel>
-                <Border Grid.Column="1" Background="{StaticResource Border}" CornerRadius="20" Padding="8,4">
-                    <TextBox x:Name="LogSearch" FontSize="13" Foreground="{StaticResource TextPrimary}"
-                             Background="Transparent" BorderThickness="0" Width="260"
+                <Border Grid.Column="1"
+                        Background="{StaticResource ColorLine}"
+                        CornerRadius="{StaticResource Radius20}"
+                        Padding="{StaticResource ThicknessL8T4R8B4}">
+                    <TextBox x:Name="LogSearch"
+                             Style="{StaticResource TypeInput}"
+                             Foreground="{StaticResource ColorInk}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             Width="{StaticResource SizeSearchWidth}"
                              Tag="Search titles, tickets and notes"
                              TextChanged="LogSearch_TextChanged" />
                 </Border>
@@ -37,38 +47,68 @@
         </Border>
 
         <!-- Filter chips -->
-        <Border Grid.Row="1" Padding="0,0,0,16">
+        <Border Grid.Row="1" Padding="{StaticResource ThicknessL0T0R0B16}">
             <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
                 <StackPanel Orientation="Horizontal">
-                    <Button x:Name="ChipAll" Content="All" FontSize="12" FontWeight="SemiBold"
-                            Foreground="{StaticResource TextPrimary}"
-                            Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
-                            Margin="0,0,8,0" Cursor="Hand" Click="ChipAll_Click" />
-                    <Button x:Name="ChipDelivery" Content="Delivery" FontSize="12"
-                            Foreground="{StaticResource TextSecondary}"
-                            Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
-                            Margin="0,0,8,0" Cursor="Hand" Click="ChipDelivery_Click" />
-                    <Button x:Name="ChipReviews" Content="Reviews" FontSize="12"
-                            Foreground="{StaticResource TextSecondary}"
-                            Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
-                            Margin="0,0,8,0" Cursor="Hand" Click="ChipReviews_Click" />
-                    <Button x:Name="ChipInitiative" Content="Initiative" FontSize="12"
-                            Foreground="{StaticResource TextSecondary}"
-                            Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
-                            Margin="0,0,8,0" Cursor="Hand" Click="ChipInitiative_Click" />
-                    <Rectangle Width="1" Height="20" Fill="{StaticResource Border}" Margin="8,0" />
-                    <Button x:Name="ChipCollected" Content="Collected" FontSize="12"
-                            Foreground="{StaticResource TextSecondary}"
-                            Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
-                            Margin="0,0,8,0" Cursor="Hand" Click="ChipCollected_Click" />
-                    <Button x:Name="ChipSelf" Content="Self" FontSize="12"
-                            Foreground="{StaticResource TextSecondary}"
-                            Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
-                            Margin="0,0,8,0" Cursor="Hand" Click="ChipSelf_Click" />
-                    <Button x:Name="ChipAgent" Content="Agent" FontSize="12"
-                            Foreground="{StaticResource TextSecondary}"
-                            Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
-                            Margin="0,0,8,0" Cursor="Hand" Click="ChipAgent_Click" />
+                    <Button x:Name="ChipAll" Content="All"
+                            Style="{StaticResource TypeComparison}"
+                            Foreground="{StaticResource ColorInk}"
+                            Background="{StaticResource ColorCard}"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL10T6R10B6}"
+                            Margin="{StaticResource ThicknessL0T0R8B0}"
+                            Cursor="Hand" Click="ChipAll_Click" />
+                    <Button x:Name="ChipDelivery" Content="Delivery"
+                            Style="{StaticResource TypeComparison}"
+                            Foreground="{StaticResource ColorInk2}"
+                            Background="{StaticResource ColorCard}"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL10T6R10B6}"
+                            Margin="{StaticResource ThicknessL0T0R8B0}"
+                            Cursor="Hand" Click="ChipDelivery_Click" />
+                    <Button x:Name="ChipReviews" Content="Reviews"
+                            Style="{StaticResource TypeComparison}"
+                            Foreground="{StaticResource ColorInk2}"
+                            Background="{StaticResource ColorCard}"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL10T6R10B6}"
+                            Margin="{StaticResource ThicknessL0T0R8B0}"
+                            Cursor="Hand" Click="ChipReviews_Click" />
+                    <Button x:Name="ChipInitiative" Content="Initiative"
+                            Style="{StaticResource TypeComparison}"
+                            Foreground="{StaticResource ColorInk2}"
+                            Background="{StaticResource ColorCard}"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL10T6R10B6}"
+                            Margin="{StaticResource ThicknessL0T0R8B0}"
+                            Cursor="Hand" Click="ChipInitiative_Click" />
+                    <Rectangle Width="{StaticResource StrokeHair}" Height="{StaticResource SizeControlSecondary}"
+                               Fill="{StaticResource ColorLine}"
+                               Margin="{StaticResource ThicknessL8T0R0B0}" />
+                    <Button x:Name="ChipCollected" Content="Collected"
+                            Style="{StaticResource TypeComparison}"
+                            Foreground="{StaticResource ColorInk2}"
+                            Background="{StaticResource ColorCard}"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL10T6R10B6}"
+                            Margin="{StaticResource ThicknessL0T0R8B0}"
+                            Cursor="Hand" Click="ChipCollected_Click" />
+                    <Button x:Name="ChipSelf" Content="Self"
+                            Style="{StaticResource TypeComparison}"
+                            Foreground="{StaticResource ColorInk2}"
+                            Background="{StaticResource ColorCard}"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL10T6R10B6}"
+                            Margin="{StaticResource ThicknessL0T0R8B0}"
+                            Cursor="Hand" Click="ChipSelf_Click" />
+                    <Button x:Name="ChipAgent" Content="Agent"
+                            Style="{StaticResource TypeComparison}"
+                            Foreground="{StaticResource ColorInk2}"
+                            Background="{StaticResource ColorCard}"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL10T6R10B6}"
+                            Margin="{StaticResource ThicknessL0T0R8B0}"
+                            Cursor="Hand" Click="ChipAgent_Click" />
                 </StackPanel>
             </ScrollViewer>
         </Border>
@@ -78,19 +118,25 @@
             <ItemsControl x:Name="LogDays">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Margin="0,0,0,16">
+                        <Border Margin="{StaticResource ThicknessL0T0R0B16}">
                             <StackPanel>
                                 <!-- Day header -->
-                                <TextBlock Text="{Binding Day}" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="{StaticResource TextPrimary}" Margin="0,0,0,8" />
-                                <TextBlock Text="{Binding History}" FontSize="11"
-                                           Foreground="{StaticResource TextTertiary}" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding Day}"
+                                           Style="{StaticResource TypeInput}"
+                                           Foreground="{StaticResource ColorInk}"
+                                           Margin="{StaticResource ThicknessL0T0R0B8}" />
+                                <TextBlock Text="{Binding History}"
+                                           Style="{StaticResource TypeComparison}"
+                                           Foreground="{StaticResource ColorInk3}"
+                                           Margin="{StaticResource ThicknessL0T0R0B8}" />
                                 <!-- Entries -->
                                 <ItemsControl ItemsSource="{Binding Entries}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="{StaticResource Surface}" CornerRadius="8"
-                                                    Padding="14,12" Margin="0,0,0,1">
+                                            <Border Background="{StaticResource ColorCard}"
+                                                    CornerRadius="{StaticResource RadiusSmall}"
+                                                    Padding="{StaticResource ThicknessL14T12R14B12}"
+                                                    Margin="{StaticResource ThicknessL0T0R0B1}">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="Auto" />
@@ -100,20 +146,24 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Grid.Column="0" Text="{Binding Time}"
-                                                               FontFamily="{StaticResource MonoFont}" FontSize="12"
-                                                               Foreground="{StaticResource TextTertiary}" Width="50" />
-                                                    <Ellipse Grid.Column="1" Width="8" Height="8"
-                                                             Fill="{Binding FamilyColor}" Margin="0,0,10,0"
+                                                               Style="{StaticResource TypeFigure}"
+                                                               Foreground="{StaticResource ColorInk3}"
+                                                               Width="{StaticResource SizeTimeColumn}" />
+                                                    <Ellipse Grid.Column="1" Width="{StaticResource SizeDot}" Height="{StaticResource SizeDot}"
+                                                             Fill="{Binding FamilyColor}"
+                                                             Margin="{StaticResource ThicknessL0T0R10B0}"
                                                              VerticalAlignment="Center" />
                                                     <TextBlock Grid.Column="2" Text="{Binding Title}"
-                                                               FontSize="13" Foreground="{StaticResource TextPrimary}"
-                                                               Margin="0,0,8,0" />
+                                                               Style="{StaticResource TypeInput}"
+                                                               Foreground="{StaticResource ColorInk}"
+                                                               Margin="{StaticResource ThicknessL0T0R8B0}" />
                                                     <TextBlock Grid.Column="3" Text="{Binding Ticket}"
-                                                               FontFamily="{StaticResource MonoFont}" FontSize="11"
-                                                               Foreground="{StaticResource TextTertiary}" Margin="0,0,8,0" />
+                                                               Style="{StaticResource TypeFigure}"
+                                                               Foreground="{StaticResource ColorInk3}"
+                                                               Margin="{StaticResource ThicknessL0T0R8B0}" />
                                                     <TextBlock Grid.Column="4" Text="{Binding Origin}"
-                                                               FontFamily="{StaticResource MonoFont}" FontSize="10"
-                                                               Foreground="{StaticResource TextTertiary}" />
+                                                               Style="{StaticResource TypeFigure}"
+                                                               Foreground="{StaticResource ColorInk3}" />
                                                 </Grid>
                                             </Border>
                                         </DataTemplate>
@@ -127,13 +177,21 @@
         </ScrollViewer>
 
         <!-- Empty states -->
-        <TextBlock x:Name="EmptyNothingLogged" Text="Nothing logged yet. Merges, reviews and sessions appear here on their own."
-                   FontSize="13" Foreground="{StaticResource TextSecondary}"
-                   Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
-                   Margin="24" />
-        <TextBlock x:Name="EmptyNothingMatches" Text="Nothing matches your search or filters."
-                   FontSize="13" Foreground="{StaticResource TextSecondary}"
-                   Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
-                   Margin="24" />
+        <TextBlock x:Name="EmptyNothingLogged"
+                   Text="Nothing logged yet. Merges, reviews and sessions appear here on their own."
+                   Style="{StaticResource TypeInput}"
+                   Foreground="{StaticResource ColorInk2}"
+                   Visibility="Collapsed"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Margin="{StaticResource ThicknessS24}" />
+        <TextBlock x:Name="EmptyNothingMatches"
+                   Text="Nothing matches your search or filters."
+                   Style="{StaticResource TypeInput}"
+                   Foreground="{StaticResource ColorInk2}"
+                   Visibility="Collapsed"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Margin="{StaticResource ThicknessS24}" />
     </Grid>
 </UserControl>

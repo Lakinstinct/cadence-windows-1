@@ -78,6 +78,13 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
+    <!-- input: sfPro, 13, weight 400 -->
+    <Style x:Key="TypeInput" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+
     <!-- figure: geistMono, 12, weight 500 -->
     <Style x:Key="TypeFigure" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource TypeFamilyMono}" />

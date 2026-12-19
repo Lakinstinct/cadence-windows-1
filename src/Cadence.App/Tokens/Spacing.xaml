@@ -55,6 +55,11 @@
     <Thickness x:Key="ThicknessL0T10R0B0">0,10,0,0</Thickness>
     <Thickness x:Key="ThicknessL0T0R16B0">0,0,16,0</Thickness>
     <Thickness x:Key="ThicknessL1T0R0B0">1,0,0,0</Thickness>
+    <Thickness x:Key="ThicknessL8T4R8B4">8,4,8,4</Thickness>
+    <Thickness x:Key="ThicknessL14T12R14B12">14,12,14,12</Thickness>
+    <Thickness x:Key="ThicknessL0T0R0B1">0,0,0,1</Thickness>
+    <Thickness x:Key="ThicknessL0T0R10B0">0,0,10,0</Thickness>
+    <Thickness x:Key="ThicknessL10T6R10B6">10,6,10,6</Thickness>
 
     <!-- Corner radii -->
     <CornerRadius x:Key="RadiusCard">24</CornerRadius>
@@ -63,6 +68,7 @@
     <CornerRadius x:Key="RadiusSmall">8</CornerRadius>
     <CornerRadius x:Key="RadiusPill">10</CornerRadius>
     <CornerRadius x:Key="Radius6">6</CornerRadius>
+    <CornerRadius x:Key="Radius20">20</CornerRadius>
 
     <!-- Component dimensions -->
     <sys:Double x:Key="SizeControlPrimary">40</sys:Double>
@@ -76,6 +82,8 @@
     <sys:Double x:Key="SizeDot">8</sys:Double>
     <sys:Double x:Key="SizePebble">10</sys:Double>
     <sys:Double x:Key="SizeMark">28</sys:Double>
+    <sys:Double x:Key="SizeSearchWidth">260</sys:Double>
+    <sys:Double x:Key="SizeTimeColumn">50</sys:Double>
 
     <!-- Card slots -->
     <sys:Double x:Key="SlotLabel">16</sys:Double>
