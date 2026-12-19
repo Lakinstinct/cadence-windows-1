@@ -18,50 +18,128 @@
             <StackPanel Margin="16">
                 <TextBlock Text="Settings" FontSize="11" FontWeight="SemiBold"
                            Foreground="{StaticResource TextSecondary}" Margin="0,0,0,12" />
-                <Button Content="Profile" FontSize="13" Foreground="{StaticResource AccentColor}"
-                        Background="Transparent" BorderThickness="0" Padding="0,8"
-                        HorizontalAlignment="Left" Cursor="Hand" />
-                <Button Content="Reminders" FontSize="13" Foreground="{StaticResource TextSecondary}"
-                        Background="Transparent" BorderThickness="0" Padding="0,8"
-                        HorizontalAlignment="Left" Cursor="Hand" />
-                <Button Content="Tickets" FontSize="13" Foreground="{StaticResource TextSecondary}"
-                        Background="Transparent" BorderThickness="0" Padding="0,8"
-                        HorizontalAlignment="Left" Cursor="Hand" />
-                <Button Content="Collectors" FontSize="13" Foreground="{StaticResource TextSecondary}"
-                        Background="Transparent" BorderThickness="0" Padding="0,8"
-                        HorizontalAlignment="Left" Cursor="Hand" />
-                <Button Content="Sounds" FontSize="13" Foreground="{StaticResource TextSecondary}"
-                        Background="Transparent" BorderThickness="0" Padding="0,8"
-                        HorizontalAlignment="Left" Cursor="Hand" />
-                <Button Content="Hotkey" FontSize="13" Foreground="{StaticResource TextSecondary}"
-                        Background="Transparent" BorderThickness="0" Padding="0,8"
-                        HorizontalAlignment="Left" Cursor="Hand" />
-                <Button Content="Backups" FontSize="13" Foreground="{StaticResource TextSecondary}"
-                        Background="Transparent" BorderThickness="0" Padding="0,8"
-                        HorizontalAlignment="Left" Cursor="Hand" />
-                <Button Content="About" FontSize="13" Foreground="{StaticResource TextSecondary}"
-                        Background="Transparent" BorderThickness="0" Padding="0,8"
-                        HorizontalAlignment="Left" Cursor="Hand" />
+                <Button x:Name="NavProfile" Content="Profile" FontSize="13"
+                        Foreground="{StaticResource AccentColor}" Background="Transparent"
+                        BorderThickness="0" Padding="0,8" HorizontalAlignment="Left" Cursor="Hand"
+                        Click="NavButton_Click" Tag="profile" />
+                <Button x:Name="NavReminders" Content="Reminders" FontSize="13"
+                        Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                        BorderThickness="0" Padding="0,8" HorizontalAlignment="Left" Cursor="Hand"
+                        Click="NavButton_Click" Tag="reminders" />
+                <Button x:Name="NavTickets" Content="Tickets" FontSize="13"
+                        Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                        BorderThickness="0" Padding="0,8" HorizontalAlignment="Left" Cursor="Hand"
+                        Click="NavButton_Click" Tag="tickets" />
+                <Button x:Name="NavCollectors" Content="Collectors" FontSize="13"
+                        Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                        BorderThickness="0" Padding="0,8" HorizontalAlignment="Left" Cursor="Hand"
+                        Click="NavButton_Click" Tag="collectors" />
+                <Button x:Name="NavSounds" Content="Sounds" FontSize="13"
+                        Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                        BorderThickness="0" Padding="0,8" HorizontalAlignment="Left" Cursor="Hand"
+                        Click="NavButton_Click" Tag="sounds" />
+                <Button x:Name="NavHotkey" Content="Hotkey" FontSize="13"
+                        Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                        BorderThickness="0" Padding="0,8" HorizontalAlignment="Left" Cursor="Hand"
+                        Click="NavButton_Click" Tag="hotkey" />
+                <Button x:Name="NavBackups" Content="Backups" FontSize="13"
+                        Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                        BorderThickness="0" Padding="0,8" HorizontalAlignment="Left" Cursor="Hand"
+                        Click="NavButton_Click" Tag="backups" />
+                <Button x:Name="NavAbout" Content="About" FontSize="13"
+                        Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                        BorderThickness="0" Padding="0,8" HorizontalAlignment="Left" Cursor="Hand"
+                        Click="NavButton_Click" Tag="about" />
             </StackPanel>
         </Border>
 
         <!-- Pane content -->
         <Border Grid.Column="1" Margin="24,0,0,0">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel>
-                    <TextBlock Text="Profile" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
-                    <TextBlock Text="Sample Person" FontSize="20" FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimary}" />
-                    <TextBlock Text="Software Engineer" FontSize="13"
-                               Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" />
-                    <Border BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0"
-                            Margin="0,16,0,0" />
-                    <TextBlock Text="Reminder time" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondary}" Margin="0,16,0,4" />
-                    <TextBox Text="17:30" FontSize="13" Foreground="{StaticResource TextPrimary}"
-                             Background="{StaticResource Surface}" BorderThickness="0" Padding="10,8"
-                             Width="120" />
+                <StackPanel x:Name="PaneContent">
+                    <!-- Profile pane (default) -->
+                    <StackPanel x:Name="PaneProfile" Margin="0,0,0,24">
+                        <TextBlock Text="Profile" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
+                        <TextBlock Text="Sample Person" FontSize="20" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimary}" />
+                        <TextBlock Text="Software Engineer" FontSize="13"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" />
+                        <Border BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0"
+                                Margin="0,16,0,0" />
+                        <StackPanel>
+                            <TextBlock Text="Notifications" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondary}" Margin="0,16,0,4" />
+                            <CheckBox Content="Notifications" IsChecked="True" Margin="0,0,0,8" />
+                            <TextBlock Text="Ticket pattern" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextSecondary}" Margin="0,16,0,4" />
+                            <TextBox Text="ACME-\d{6}" FontSize="13" Foreground="{StaticResource TextPrimary}"
+                                     Background="{StaticResource Surface}" BorderThickness="0" Padding="10,8"
+                                     Width="200" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Reminders pane -->
+                    <StackPanel x:Name="PaneReminders" Visibility="Collapsed" Margin="0,0,0,24">
+                        <TextBlock Text="Reminders" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
+                        <TextBlock Text="Wrap-up reminders" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,16,0,4" />
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="17:00" FontSize="12" Foreground="{StaticResource TextPrimary}"
+                                    Background="{StaticResource AccentColor}" BorderThickness="0" Padding="10,6"
+                                    Margin="0,0,8,0" Cursor="Hand" />
+                            <Button Content="17:30" FontSize="12" Foreground="{StaticResource TextSecondary}"
+                                    Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
+                                    Margin="0,0,8,0" Cursor="Hand" />
+                            <Button Content="18:00" FontSize="12" Foreground="{StaticResource TextSecondary}"
+                                    Background="{StaticResource Surface}" BorderThickness="0" Padding="10,6"
+                                    Cursor="Hand" />
+                            <Button Content="Add time" FontSize="12" Foreground="{StaticResource AccentColor}"
+                                    Background="Transparent" BorderThickness="0" Padding="0"
+                                    Margin="16,0,0,0" Cursor="Hand" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Backups pane -->
+                    <StackPanel x:Name="PaneBackups" Visibility="Collapsed" Margin="0,0,0,24">
+                        <TextBlock Text="Backups" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
+                        <TextBlock Text="Your work log is backed up automatically. You can also create a manual backup or restore from one."
+                                   FontSize="13" Foreground="{StaticResource TextSecondary}"
+                                   TextWrapping="Wrap" Margin="0,0,0,16" />
+                        <Button Content="Back up now" FontSize="13" FontWeight="SemiBold"
+                                Foreground="{StaticResource TextPrimary}" Background="{StaticResource Surface}"
+                                BorderThickness="0" Padding="12,8" Cursor="Hand"
+                                Margin="0,0,8,0" Click="BackupNow_Click" />
+                        <Button Content="Show in folder" FontSize="13" FontWeight="SemiBold"
+                                Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                                BorderThickness="0" Padding="12,8" Cursor="Hand"
+                                Margin="0,0,8,0" Click="ShowFolder_Click" />
+                        <Button Content="Restore from backup" FontSize="13" FontWeight="SemiBold"
+                                Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                                BorderThickness="0" Padding="12,8" Cursor="Hand"
+                                Click="RestoreBackup_Click" />
+                    </StackPanel>
+
+                    <!-- About pane -->
+                    <StackPanel x:Name="PaneAbout" Visibility="Collapsed" Margin="0,0,0,24">
+                        <TextBlock Text="About" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
+                        <TextBlock Text="Cadence" FontSize="20" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimary}" />
+                        <TextBlock Text="Version 1.0.0" FontSize="13"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" />
+                        <TextBlock Text="Local-only work log" FontSize="13"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,16,0,0" />
+                        <Border BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0"
+                                Margin="0,16,0,0" />
+                        <TextBlock Text="Data location" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,16,0,4" />
+                        <TextBox Text="%LOCALAPPDATA%\Cadence\cadence.db" FontSize="13"
+                                 Foreground="{StaticResource TextPrimary}" Background="{StaticResource Surface}"
+                                 BorderThickness="0" Padding="10,8" Width="300" IsReadOnly="True" />
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </Border>
