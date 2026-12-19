@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using Cadence.Core.Support;
+using Cadence.Core.Store;
+using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.Core.Spool;
 
@@ -146,11 +148,10 @@ public sealed class SpoolBacklog : IDisposable
 /// </summary>
 public sealed class SpoolDrain : IDisposable
 {
-    private readonly HookSpool _spool;
-    private readonly Store _store;
+    private readonly StoreDb _store;
     private bool _disposed;
 
-    public SpoolDrain(HookSpool spool, Store store)
+    public SpoolDrain(HookSpool spool, StoreDb store)
     {
         _spool = spool;
         _store = store;
