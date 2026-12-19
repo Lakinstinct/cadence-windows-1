@@ -69,6 +69,8 @@
     <Thickness x:Key="ThicknessL0T16R0B0">0,16,0,0</Thickness>
     <Thickness x:Key="ThicknessL24T0R0B0">24,0,0,0</Thickness>
     <Thickness x:Key="ThicknessL0T0R12B12">0,0,12,12</Thickness>
+    <Thickness x:Key="ThicknessL0T0R0B24">0,0,0,24</Thickness>
+    <Thickness x:Key="ThicknessL12T8R12B8">12,8,12,8</Thickness>
 
     <!-- Corner radii -->
     <CornerRadius x:Key="RadiusCard">24</CornerRadius>
@@ -111,6 +113,9 @@
     <sys:Double x:Key="SizeStoryHeight">400</sys:Double>
     <sys:Double x:Key="SizeRecapCardMinWidth">300</sys:Double>
     <sys:Double x:Key="SizeRecapCardMaxWidth">340</sys:Double>
+    <sys:Double x:Key="SizeSettingsNavWidth">220</sys:Double>
+    <sys:Double x:Key="SizeTextFieldWidth">200</sys:Double>
+    <sys:Double x:Key="SizeTextFieldWide">300</sys:Double>
 
     <!-- Stroke -->
     <sys:Double x:Key="StrokeHair">1</sys:Double>
