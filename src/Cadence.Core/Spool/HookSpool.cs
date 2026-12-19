@@ -148,6 +148,7 @@ public sealed class SpoolBacklog : IDisposable
 /// </summary>
 public sealed class SpoolDrain : IDisposable
 {
+    private readonly HookSpool _spool;
     private readonly StoreDb _store;
     private bool _disposed;
 
