@@ -37,7 +37,7 @@ public partial class WindowRoot : Window
         NavigateTo("today");
     }
 
-    private void NavigateTo(string section)
+    public void NavigateTo(string section)
     {
         // Clear content
         ContentArea.Content = null;

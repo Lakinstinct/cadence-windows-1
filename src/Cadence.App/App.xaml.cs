@@ -9,40 +9,24 @@ using Cadence.Core;
 using Cadence.Core.Store;
 using Cadence.Core.Time;
 using StoreDb = Cadence.Core.Store.Store;
-using Cadence.Core.Support;
-using Cadence.MCP;
 
 namespace Cadence.App;
 
 /// <summary>
 /// Cadence application entry point.
-/// System tray icon + global hotkey + WindowRoot main window.
+/// Owns the single-instance mutex, application lifetime, and composes the shell controllers:
+/// StatusItemController (tray), CaptureController (global hotkey), PanelController (floating panel).
 /// Matches macOS CadenceApp: status item, panel, hotkeys, sounds, login item.
 /// </summary>
 public partial class App : Application
 {
-    private NotifyIcon _trayIcon = null!;
-    private ContextMenuStrip _trayMenu = null!;
-    private WindowRoot? _mainWindow;
-    private SettingsWindow? _settingsWindow;
     private readonly Mutex _singleInstanceMutex;
     private const string MutexName = "Cadence-App-SingleInstance";
 
-    // Win32 global hotkey
-    private const int WM_HOTKEY = 0x0312;
-    private const int HotkeyId = 1;
-    private const int ModControl = 0x0002;
-    private const int ModShift = 0x0004;
-    private const int VK_C = 0x43;
-
-    [DllImport("user32.dll")]
-    private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
-
-    [DllImport("user32.dll")]
-    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
-
-    [DllImport("user32.dll")]
-    private static extern bool SetForegroundWindow(IntPtr hWnd);
+    private WindowRoot? _mainWindow;
+    private StatusItemController? _statusItem;
+    private CaptureController? _captureController;
+    private PanelController? _panelController;
 
     public App()
     {
@@ -73,19 +57,18 @@ public partial class App : Application
             "Cadence");
         Directory.CreateDirectory(dataDir);
 
-        // Create main window (hidden initially, shown by tray)
-        _mainWindow = new WindowRoot();
+        // Compose shell controllers
+        _statusItem = new StatusItemController();
+        _statusItem.OpenMainWindowRequested += OnOpenMainWindow;
+        _statusItem.OpenSettingsRequested += OnOpenSettings;
+        _statusItem.ExitRequested += OnExit;
+        _statusItem.Create();
 
-        // Register global hotkey: Ctrl+Shift+C to toggle main window
-        var helper = new System.Windows.Interop.WindowInteropHelper(_mainWindow);
-        RegisterHotKey(helper.Handle, HotkeyId, ModControl | ModShift, (uint)VK_C);
+        _captureController = new CaptureController(IntPtr.Zero);
+        _captureController.HotkeyPressed += OnCaptureHotkey;
 
-        // Hook window message pump for hotkey
-        var source = System.Windows.PresentationSource.FromVisual(_mainWindow) as System.Windows.Interop.HwndSource;
-        source?.AddHook(WndProc);
-
-        // Create system tray icon
-        CreateTrayIcon();
+        _panelController = new PanelController();
+        _panelController.PanelOpened += () => _statusItem?.ShowBalloonTip("Cadence", "Panel opened");
 
         // Register for startup
         StartupManager.Register();
@@ -93,37 +76,48 @@ public partial class App : Application
         // Start collector agent via Task Scheduler
         TaskSchedulerAgent.EnsureScheduled();
 
+        // Create main window (hidden initially, shown by tray)
+        _mainWindow = new WindowRoot();
+        _mainWindow.Closed += (s, e) =>
+        {
+            // Closing the main window hides it rather than exiting — the tray keeps running.
+            if (e is System.ComponentModel.CancelEventArgs ce)
+                ce.Cancel = true;
+            _mainWindow?.Hide();
+        };
+
+        // Register the hotkey hook on the main window's HwndSource once it's loaded
+        _mainWindow.SourceInitialized += (s, e) =>
+        {
+            var helper = new System.Windows.Interop.WindowInteropHelper(_mainWindow!);
+            _captureController!.Register();
+            var source = System.Windows.PresentationSource.FromVisual(_mainWindow!) as System.Windows.Interop.HwndSource;
+            source?.AddHook(_captureController.WndProc);
+        };
+
         // Show main window on first run
         ShowMainWindow();
     }
 
-    private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    private void OnOpenMainWindow() => ShowPanel();
+
+    private void OnOpenSettings()
     {
-        if (msg == WM_HOTKEY && wParam.ToInt32() == HotkeyId)
+        ShowMainWindow();
+        if (_mainWindow != null)
         {
-            ToggleMainWindow();
-            handled = true;
+            _mainWindow.NavigateTo("settings");
         }
-        return IntPtr.Zero;
     }
 
-    private void CreateTrayIcon()
+    private void OnCaptureHotkey()
     {
-        _trayMenu = new ContextMenuStrip();
-        _trayMenu.Items.Add("Open Cadence", null, (s, e) => ShowMainWindow());
-        _trayMenu.Items.Add("Settings", null, (s, e) => ShowSettings());
-        _trayMenu.Items.Add("-");
-        _trayMenu.Items.Add("Exit", null, (s, e) => ShutdownApp());
+        _panelController?.Toggle();
+    }
 
-        _trayIcon = new System.Windows.Forms.NotifyIcon
-        {
-            Text = "Cadence",
-            Icon = System.Drawing.SystemIcons.Application,
-            Visible = true,
-            ContextMenuStrip = _trayMenu,
-        };
-
-        _trayIcon.DoubleClick += (s, e) => ShowMainWindow();
+    private void OnExit()
+    {
+        ShutdownApp();
     }
 
     private void ShowMainWindow()
@@ -131,6 +125,12 @@ public partial class App : Application
         if (_mainWindow == null)
         {
             _mainWindow = new WindowRoot();
+                _mainWindow.Closed += (s, e) =>
+                {
+                    if (e is System.ComponentModel.CancelEventArgs ce)
+                        ce.Cancel = true;
+                    _mainWindow?.Hide();
+                };
         }
 
         _mainWindow.Show();
@@ -150,22 +150,24 @@ public partial class App : Application
         }
     }
 
-    private void ShowSettings()
-    {
-        ShowMainWindow();
-        // Navigate to settings section
-        if (_mainWindow != null)
-        {
-            // The settings button is handled within WindowRoot
-        }
-    }
+    /// <summary>
+    /// Public accessor for shell controllers, so WindowRoot and PanelWindow can
+    /// request the main window or panel via Application.Current as App.
+    /// </summary>
+    public static App CurrentApp => (App)Application.Current!;
+
+    public void ShowPanel() => _panelController?.Show();
+
+    public void TogglePanel() => _panelController?.Toggle();
+
+    public void ShowMainWindowPublic() => ShowMainWindow();
 
     private void ShutdownApp()
     {
-        _trayIcon.Visible = false;
-        _trayIcon.Dispose();
+        _panelController?.Dispose();
+        _captureController?.Dispose();
+        _statusItem?.Dispose();
         _mainWindow?.Close();
-        _settingsWindow?.Close();
         Current.Shutdown();
     }
 
@@ -176,160 +178,19 @@ public partial class App : Application
             if (_mainWindow != null)
             {
                 var helper = new System.Windows.Interop.WindowInteropHelper(_mainWindow);
-                UnregisterHotKey(helper.Handle, HotkeyId);
+                UnregisterHotKey(helper.Handle, 1);
             }
         }
         catch { /* best effort */ }
 
-        _trayIcon?.Dispose();
+        _statusItem?.Dispose();
         _singleInstanceMutex?.ReleaseMutex();
         base.OnExit(e);
     }
-}
 
-/// <summary>
-/// Startup registration — adds Cadence to Windows startup.
-/// Matches macOS CadenceApp.LoginItems (open at login).
-/// </summary>
-public static class StartupManager
-{
-    private const string RegistryKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "Cadence";
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
 
-    public static void Register()
-    {
-        try
-        {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RegistryKeyPath, writable: true);
-            if (key == null)
-                return;
-
-            var exePath = Process.GetCurrentProcess().MainModule?.FileName;
-            if (string.IsNullOrEmpty(exePath))
-                return;
-
-            key.SetValue(ValueName, $"\"{exePath}\"");
-        }
-        catch { /* best effort — startup is optional */ }
-    }
-
-    public static void Unregister()
-    {
-        try
-        {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RegistryKeyPath, writable: true);
-            key?.DeleteValue(ValueName, false);
-        }
-        catch { /* best effort */ }
-    }
-
-    public static bool IsRegistered()
-    {
-        try
-        {
-            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(RegistryKeyPath, writable: false);
-            if (key == null)
-                return false;
-            return key.GetValue(ValueName) != null;
-        }
-        catch
-        {
-            return false;
-        }
-    }
-}
-
-/// <summary>
-/// Task Scheduler agent — runs collectors every 15 minutes, at login, and on job drop.
-/// Matches macOS CadenceApp: launchd user agent running `cadence collect run --due`.
-/// </summary>
-public static class TaskSchedulerAgent
-{
-    private const string TaskName = "CadenceCollectorAgent";
-
-    public static void EnsureScheduled()
-    {
-        try
-        {
-            var exePath = Process.GetCurrentProcess().MainModule?.FileName;
-            if (string.IsNullOrEmpty(exePath))
-                return;
-
-            var createArgs = $@"/CREATE /TN ""{TaskName}"" /TR ""{exePath} collect run --due"" /SC MINUTE /MO 15 /RL LIMITED /F";
-
-            var (exitCode, _, stderr) = ProcessRunner.Run("schtasks", createArgs);
-            if (exitCode != 0)
-            {
-                Console.WriteLine($"Task Scheduler: failed to create task ({stderr})");
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Task Scheduler: {ex.Message}");
-        }
-    }
-
-    public static void Remove()
-    {
-        try
-        {
-            var args = $@"/DELETE /TN ""{TaskName}"" /F";
-            ProcessRunner.Run("schtasks", args);
-        }
-        catch { /* best effort */ }
-    }
-}
-
-/// <summary>
-/// Windows toast notifications.
-/// Matches macOS CadenceApp.Notifications (native macOS notifications).
-/// </summary>
-public static class Notifications
-{
-    public static void Show(string title, string body)
-    {
-        try
-        {
-            using var icon = new System.Windows.Forms.NotifyIcon
-            {
-                Visible = true,
-                Icon = System.Drawing.SystemIcons.Application,
-            };
-            icon.ShowBalloonTip(5000, title, body, System.Windows.Forms.ToolTipIcon.Info);
-        }
-        catch { /* best effort */ }
-    }
-}
-
-/// <summary>
-/// Sound cues — plays .wav files for key moments.
-/// Matches macOS CadenceApp.SoundCues (.caf sounds converted to .wav).
-/// </summary>
-public static class SoundCues
-{
-    private static readonly string SoundsDir =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Cadence", "sounds");
-
-    public static void Play(string name)
-    {
-        try
-        {
-            var path = Path.Combine(SoundsDir, $"{name}.wav");
-            if (!File.Exists(path))
-                return;
-
-            using var player = new System.Media.SoundPlayer(path);
-            player.Play();
-        }
-        catch { /* best effort — sound is optional */ }
-    }
-
-    public static void DayStart() => Play("day.start");
-    public static void PlanSet() => Play("plan.committed");
-    public static void DaySeal() => Play("ring.closed");
-    public static void StreakMilestone() => Play("streak.milestone");
-    public static void AgentLogged() => Play("agent.logged");
-    public static void CaptureSaved() => Play("capture.saved");
+    [DllImport("user32.dll")]
+    private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 }

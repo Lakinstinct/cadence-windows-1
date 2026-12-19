@@ -167,19 +167,23 @@ public partial class PanelWindow : Window
     private void OpenCadence_Click(object sender, RoutedEventArgs e)
     {
         Hide();
-        // Open main window — handled by App
+        App.CurrentApp.ShowMainWindowPublic();
     }
 
     private void OpenInsights_Click(object sender, RoutedEventArgs e)
     {
         Hide();
-        // Navigate to Insights — handled by App
+        App.CurrentApp.ShowMainWindowPublic();
+        var mainWindow = System.Windows.Application.Current.Windows.OfType<WindowRoot>().FirstOrDefault();
+        mainWindow?.NavigateTo("insights");
     }
 
     private void OpenRecap_Click(object sender, RoutedEventArgs e)
     {
         Hide();
-        // Navigate to Recap — handled by App
+        App.CurrentApp.ShowMainWindowPublic();
+        var mainWindow = System.Windows.Application.Current.Windows.OfType<WindowRoot>().FirstOrDefault();
+        mainWindow?.NavigateTo("recap");
     }
 
     private void StandupButton_Click(object sender, RoutedEventArgs e)
