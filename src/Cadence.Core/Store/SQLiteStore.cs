@@ -1,0 +1,139 @@
+using Microsoft.Data.Sqlite;
+
+namespace Cadence.Core.Store;
+
+/// <summary>
+/// SQLite store for the Cadence ledger. WAL mode, hash-chained, migrations.
+/// Matches the macOS schema and migration strategy.
+/// </summary>
+public sealed class SQLiteStore : IDisposable
+{
+    private readonly SqliteConnection _connection;
+    private bool _disposed;
+
+    public SQLiteStore(string dbPath)
+    {
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = dbPath,
+            Mode = SqliteOpenMode.ReadWriteCreate,
+        }.ToString();
+
+        _connection = new SqliteConnection(connectionString);
+        _connection.Open();
+
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;";
+        cmd.ExecuteNonQuery();
+
+        EnsureSchema();
+    }
+
+    private void EnsureSchema()
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = @"
+CREATE TABLE IF NOT EXISTS schema_version (
+    version INTEGER PRIMARY KEY
+);
+
+CREATE TABLE IF NOT EXISTS ledger (
+    id INTEGER PRIMARY KEY,
+    day TEXT NOT NULL,
+    prev_hash INTEGER NOT NULL,
+    event_hash INTEGER NOT NULL,
+    occurred_at INTEGER NOT NULL,
+    origin INTEGER NOT NULL,
+    kind INTEGER NOT NULL,
+    payload_json TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_ledger_day ON ledger(day);
+CREATE INDEX IF NOT EXISTS idx_ledger_occurred_at ON ledger(occurred_at);
+";
+        cmd.ExecuteNonQuery();
+
+        // Insert schema version if empty
+        using var countCmd = _connection.CreateCommand();
+        countCmd.CommandText = "SELECT COUNT(*) FROM schema_version";
+        var count = Convert.ToInt64(countCmd.ExecuteScalar());
+        if (count == 0)
+        {
+            using var insert = _connection.CreateCommand();
+            insert.CommandText = "INSERT INTO schema_version (version) VALUES (1)";
+            insert.ExecuteNonQuery();
+        }
+    }
+
+    public ulong AppendLedgerEvent(string day, ulong prevHash, DateTimeOffset occurredAt,
+        EntryOrigin origin, EntryKind kind, string payloadJson)
+    {
+        var eventHash = Cadence.Core.Hashing.Sha256Hasher.HashEvent(
+            prevHash, day, occurredAt, origin, kind, payloadJson);
+
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = @"
+INSERT INTO ledger (day, prev_hash, event_hash, occurred_at, origin, kind, payload_json)
+VALUES (@day, @prevHash, @eventHash, @occurredAt, @origin, @kind, @payloadJson);
+SELECT last_insert_rowid();";
+        cmd.Parameters.AddWithValue("@day", day);
+        cmd.Parameters.AddWithValue("@prevHash", (long)prevHash);
+        cmd.Parameters.AddWithValue("@eventHash", (long)eventHash);
+        cmd.Parameters.AddWithValue("@occurredAt", occurredAt.ToUnixTimeSeconds());
+        cmd.Parameters.AddWithValue("@origin", (byte)origin);
+        cmd.Parameters.AddWithValue("@kind", (byte)kind);
+        cmd.Parameters.AddWithValue("@payloadJson", payloadJson);
+
+        var id = Convert.ToUInt64(cmd.ExecuteScalar());
+        return id;
+    }
+
+    public List<LedgerEvent> ReadLedger(string? day = null)
+    {
+        var events = new List<LedgerEvent>();
+        using var cmd = _connection.CreateCommand();
+        if (day is not null)
+        {
+            cmd.CommandText = "SELECT id, day, prev_hash, event_hash, occurred_at, origin, kind, payload_json FROM ledger WHERE day = @day ORDER BY id";
+            cmd.Parameters.AddWithValue("@day", day);
+        }
+        else
+        {
+            cmd.CommandText = "SELECT id, day, prev_hash, event_hash, occurred_at, origin, kind, payload_json FROM ledger ORDER BY id";
+        }
+
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            events.Add(new LedgerEvent
+            {
+                Id = (ulong)reader.GetInt64(0),
+                Day = reader.GetString(1),
+                PrevHash = (ulong)reader.GetInt64(2),
+                EventHash = (ulong)reader.GetInt64(3),
+                OccurredAt = DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64(4)),
+                Origin = (EntryOrigin)reader.GetByte(5),
+                Kind = (EntryKind)reader.GetByte(6),
+                PayloadJson = reader.GetString(7),
+            });
+        }
+        return events;
+    }
+
+    public ulong GetHeadHash()
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = "SELECT event_hash FROM ledger ORDER BY id DESC LIMIT 1";
+        var result = cmd.ExecuteScalar();
+        return result == null || result == DBNull.Value ? 0UL : (ulong)(long)result;
+    }
+
+    public void Dispose()
+    {
+        if (!_disposed)
+        {
+            _connection.Dispose();
+            _disposed = true;
+        }
+    }
+}
