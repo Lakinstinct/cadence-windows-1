@@ -8,12 +8,12 @@
     <RootNamespace>Cadence.App</RootNamespace>
     <AssemblyName>Cadence</AssemblyName>
     <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Cadence.Core\Cadence.Core.csproj" />
     <ProjectReference Include="..\Cadence.MCP\Cadence.MCP.csproj" />
-    <PackageReference Include="System.Windows.Forms" Version="9.0.0" />
   </ItemGroup>
 
 </Project>
