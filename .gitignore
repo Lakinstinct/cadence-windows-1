@@ -1,0 +1,46 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.exe
+!**/*.dll
+!**/*.exe
+*.nupkg
+*.snk
+*.publish.xml
+[Pp]ublish/
+
+# Visual Studio
+.vs/
+*.sln.docstates
+*.userprefs
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Cadence data (never commit user data)
+Cadence-Windows-data/
+*.db
+*-wal
+*-shm
+spool/
+jobs/
+inbox/
+exports/
+backups/
+logs/
+config.json
+
+# IDE
+.idea/
+.vscode/
+*.code-workspace
+
+# OS
+.DS_Store
