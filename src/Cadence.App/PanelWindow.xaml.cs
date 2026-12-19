@@ -158,13 +158,36 @@ public partial class PanelWindow : Window
         Cadence.App.Notifications.Show("Cadence", "Day sealed — well done.");
     }
 
+    private void DayOff_Click(object sender, RoutedEventArgs e)
+    {
+        System.Windows.Forms.MessageBox.Show("Day off: leave / sick / holiday — placeholder.", "Panel",
+            System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
+    }
+
+    private void OpenCadence_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        // Open main window — handled by App
+    }
+
+    private void OpenInsights_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        // Navigate to Insights — handled by App
+    }
+
+    private void OpenRecap_Click(object sender, RoutedEventArgs e)
+    {
+        Hide();
+        // Navigate to Recap — handled by App
+    }
+
     private void StandupButton_Click(object sender, RoutedEventArgs e)
     {
         var witness = Cadence.Core.Witness.Witness.Generate(_store.GetHeadHash());
         var events = _store.ReadLedger(_today);
         var text = $"Stand-up for {_today}\nEvents: {events.Count}\nWitness: {witness}";
 
-        // Copy to clipboard
         System.Windows.Clipboard.SetText(text);
         Cadence.App.Notifications.Show("Cadence", "Stand-up copied to clipboard.");
     }

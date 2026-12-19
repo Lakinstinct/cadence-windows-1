@@ -163,6 +163,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
                     <TextBox x:Name="CaptureInput"
@@ -176,26 +177,44 @@
                              FontSize="13"
                              KeyDown="CaptureInput_KeyDown" />
 
-                    <StackPanel Grid.Row="1" Orientation="Horizontal"
-                                Margin="0,10,0,0">
-                        <Button Content="Plan"
-                                Click="PlanButton_Click"
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Plan" Click="PlanButton_Click"
                                 Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                Margin="0,0,8,0"
-                                FontFamily="{StaticResource SystemFont}"
-                                FontSize="12" />
-                        <Button Content="Seal Day"
-                                Click="SealButton_Click"
+                                Margin="0,0,8,0" FontFamily="{StaticResource SystemFont}" FontSize="12" />
+                        <Button Content="Seal Day" Click="SealButton_Click"
                                 Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                Margin="0,0,8,0"
-                                FontFamily="{StaticResource SystemFont}"
-                                FontSize="12" />
-                        <Button Content="Stand-up"
-                                Click="StandupButton_Click"
+                                Margin="0,0,8,0" FontFamily="{StaticResource SystemFont}" FontSize="12" />
+                        <Button Content="Stand-up" Click="StandupButton_Click"
                                 Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                FontFamily="{StaticResource SystemFont}"
-                                FontSize="12" />
+                                FontFamily="{StaticResource SystemFont}" FontSize="12" />
+                        <TextBlock Text="Ctrl+Shift+C to log from anywhere" FontSize="11"
+                                   Foreground="{StaticResource TextTertiary}" VerticalAlignment="Center"
+                                   Margin="16,0,0,0" />
                     </StackPanel>
+
+                    <!-- Footer: Open Cadence, Insights, Recap, Day off -->
+                    <Border Grid.Row="2" BorderBrush="{StaticResource PanelBorder}"
+                            BorderThickness="1,0,0,0" Padding="10,8" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Open Cadence" FontSize="12" FontWeight="SemiBold"
+                                    Foreground="{StaticResource AccentColor}" Background="Transparent"
+                                    BorderThickness="0" Padding="0" Margin="0,0,16,0" Cursor="Hand"
+                                    Click="OpenCadence_Click" />
+                            <Button Content="Insights" FontSize="12"
+                                    Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                                    BorderThickness="0" Padding="0" Margin="0,0,16,0" Cursor="Hand"
+                                    Click="OpenInsights_Click" />
+                            <Button Content="Recap" FontSize="12"
+                                    Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                                    BorderThickness="0" Padding="0" Margin="0,0,16,0" Cursor="Hand"
+                                    Click="OpenRecap_Click" />
+                            <TextBlock Text="|" FontSize="12" Foreground="{StaticResource TextTertiary}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <Button Content="Day off" FontSize="12"
+                                    Foreground="{StaticResource TextSecondary}" Background="Transparent"
+                                    BorderThickness="0" Padding="0" Cursor="Hand" Click="DayOff_Click" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
             </Border>
         </Grid>
