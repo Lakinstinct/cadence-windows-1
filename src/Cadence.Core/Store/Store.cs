@@ -138,11 +138,11 @@ public sealed class Store : IDisposable
         _detector = new StoreChangeDetector(_store);
     }
 
-    public ulong AppendEvent(string day, DateTimeOffset occurredAt, Actor actor, string type, string payloadJson)
+    public ulong AppendEvent(string day, DateTimeOffset occurredAt, Actor actor, string type, string payloadJson, EntryKind kind = EntryKind.Activity, EntryOrigin origin = EntryOrigin.Self)
     {
         var prevHash = _store.GetHeadHash();
         var eventHash = Cadence.Core.Hashing.Sha256Hasher.HashEvent(
-            prevHash, day, occurredAt, EntryOrigin.Self, EntryKind.Activity, payloadJson);
+            prevHash, day, occurredAt, origin, kind, payloadJson);
 
         // Map to LedgerEvent for storage
         var ledgerEvent = new Cadence.Core.LedgerEvent
@@ -152,12 +152,12 @@ public sealed class Store : IDisposable
             PrevHash = prevHash,
             EventHash = eventHash,
             OccurredAt = occurredAt,
-            Origin = EntryOrigin.Self,
-            Kind = EntryKind.Activity,
+            Origin = origin,
+            Kind = kind,
             PayloadJson = payloadJson,
         };
 
-        var id = _store.AppendLedgerEvent(day, prevHash, occurredAt, EntryOrigin.Self, EntryKind.Activity, payloadJson);
+        var id = _store.AppendLedgerEvent(day, prevHash, occurredAt, origin, kind, payloadJson);
         return id;
     }
 

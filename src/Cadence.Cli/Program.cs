@@ -97,7 +97,8 @@ public class Program
                     duration = candidate.Duration,
                     tags = candidate.Tags,
                     origin = "self",
-                }));
+                }),
+                kind: EntryKind.Activity);
 
             if (json)
             {
@@ -140,7 +141,8 @@ public class Program
                     description = task,
                     day,
                     action = "plan_add",
-                }));
+                }),
+                kind: EntryKind.PlanTask);
 
             if (json)
             {

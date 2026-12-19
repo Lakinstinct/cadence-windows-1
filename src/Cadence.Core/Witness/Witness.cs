@@ -1,5 +1,4 @@
 using System;
-using System.Security.Cryptography;
 using System.Text;
 
 namespace Cadence.Core.Witness
@@ -8,14 +7,19 @@ namespace Cadence.Core.Witness
 /// <summary>
 /// Witness codes: 16-character codes from the ledger head for stand-up verification.
 /// Matches macOS Cadence Witness.Witness.
+/// Uses Crockford base32 alphabet: 0-9 and A-Z without I, L, O, U (no ambiguous chars).
 /// </summary>
 public static class Witness
 {
+    /// <summary>
+    /// Crockford base32 alphabet: 32 characters, no ambiguous glyphs.
+    /// </summary>
     private static readonly char[] Alphabet =
-        "23456789ABCDEFGHJKLMNPQRSTUVWXYZ".ToCharArray(); // no ambiguous chars
+        "0123456789ABCDEFGHJKMNPQRSTVWXYZ".ToCharArray();
 
     /// <summary>
     /// Generate a 16-character witness code from a head hash.
+    /// Uses 16 distinct byte positions so the code never repeats in a pattern.
     /// </summary>
     public static string Generate(ulong headHash)
     {

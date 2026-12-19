@@ -15,6 +15,21 @@ public sealed class GitHubCollector : ICollector
 
     public CollectorResult Collect(string day)
     {
+        // Check that gh is authenticated before shelling out
+        var (authExitCode, _, authErr) = Cadence.Core.Support.ProcessRunner.Run("gh", "auth status");
+        if (authExitCode != 0)
+        {
+            Console.WriteLine("GitHub collector not set up: run gh auth login or set GH_TOKEN");
+            return new CollectorResult
+            {
+                Collector = "github",
+                Day = day,
+                Entries = new List<ProposedEntry>(),
+                Success = true,
+                Error = "not_authenticated",
+            };
+        }
+
         var entries = new List<ProposedEntry>();
 
         // Run `gh pr list` for the day

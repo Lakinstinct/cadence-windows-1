@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
+using Cadence.Core.Store;
+using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.Core.Collectors;
 
@@ -38,11 +40,11 @@ public sealed class ProposedEntry
 /// </summary>
 public sealed class CollectorRunner : IDisposable
 {
-    private readonly Store _store;
+    private readonly StoreDb _store;
     private readonly List<ICollector> _collectors;
     private bool _disposed;
 
-    public CollectorRunner(Store store, IEnumerable<ICollector> collectors)
+    public CollectorRunner(StoreDb store, IEnumerable<ICollector> collectors)
     {
         _store = store;
         _collectors = new List<ICollector>(collectors);
@@ -78,7 +80,9 @@ public sealed class CollectorRunner : IDisposable
                         entry.OccurredAt,
                         new Cadence.Core.Store.Actor { Id = collector.Name, Type = "agent" },
                         $"collect.{collector.Name.ToLower()}",
-                        JsonSerializer.Serialize(payload));
+                        JsonSerializer.Serialize(payload),
+                        kind: entry.Kind,
+                        origin: entry.Origin);
                 }
 
                 results.Add(result);
@@ -133,7 +137,9 @@ public sealed class CollectorRunner : IDisposable
                     entry.OccurredAt,
                     new Cadence.Core.Store.Actor { Id = name, Type = "agent" },
                     $"collect.{name.ToLower()}",
-                    JsonSerializer.Serialize(payload));
+                    JsonSerializer.Serialize(payload),
+                    kind: entry.Kind,
+                    origin: entry.Origin);
             }
 
             return result;

@@ -21,6 +21,8 @@ public sealed class TranscriptsCollector : ICollector
             ".claude", "projects");
 
         if (!Directory.Exists(projectsDir))
+        {
+            Console.WriteLine($"Transcripts collector: folder not found, skipping: {projectsDir}");
             return new CollectorResult
             {
                 Collector = "transcripts",
@@ -28,6 +30,7 @@ public sealed class TranscriptsCollector : ICollector
                 Entries = entries,
                 Success = true,
             };
+        }
 
         int sessionCount = 0;
 
@@ -73,6 +76,9 @@ public sealed class TranscriptsCollector : ICollector
                 catch { /* skip unreadable files */ }
             }
         }
+
+        if (sessionCount == 0)
+            Console.WriteLine($"Transcripts collector: searched {projectsDir}, no sessions for {day}");
 
         return new CollectorResult
         {

@@ -106,7 +106,12 @@ public static class Phase2Commands
             {
                 foreach (var r in results)
                 {
-                    Console.WriteLine($"[{r.Collector}] {(r.Success ? "OK" : "FAIL")} - {r.Entries.Count} entries{(r.Error != null ? $" ({r.Error})" : "")}");
+                    if (r.Error == "not_authenticated")
+                        Console.WriteLine($"[{r.Collector}] skipped, not set up - {r.Error}");
+                    else if (!r.Success)
+                        Console.WriteLine($"[{r.Collector}] FAIL - {r.Entries.Count} entries ({r.Error})");
+                    else
+                        Console.WriteLine($"[{r.Collector}] ran, {r.Entries.Count} entries");
                 }
             }
         }, runDay, runCollector, runJson);
