@@ -108,12 +108,7 @@ public static class Phase2Commands
             {
                 foreach (var r in results)
                 {
-                    if (r.Skipped)
-                        Console.WriteLine($"[{r.Collector}] skipped, not set up{(r.SkipReason != null ? $": {r.SkipReason}" : "")}");
-                    else if (!r.Success)
-                        Console.WriteLine($"[{r.Collector}] failed: {r.Error}");
-                    else
-                        Console.WriteLine($"[{r.Collector}] ran, {r.Entries.Count} entries{(r.Note != null ? $" ({r.Note})" : "")}");
+                    Console.WriteLine($"[{r.Collector}] {(r.Success ? "OK" : "FAIL")} - {r.Entries.Count} entries{(r.Error != null ? $" ({r.Error})" : "")}");
                 }
             }
         }, runDay, runCollector, runJson);

@@ -193,9 +193,8 @@ public sealed class CadenceMcpServer : IDisposable
         var eventId = _store.AppendEvent(
             day, occurredAt,
             new Cadence.Core.Store.Actor { Id = "mcp-client", Type = "agent", Name = _clientName },
-            "activity.log",
-            JsonSerializer.Serialize(payload),
-            Cadence.Core.EntryKind.Activity);
+            "entry.created",
+            JsonSerializer.Serialize(payload));
 
         return $"Logged: {candidate.Description}{(candidate.Ticket != null ? $" [{candidate.Ticket}]" : "")} (event {eventId})";
     }
@@ -216,9 +215,8 @@ public sealed class CadenceMcpServer : IDisposable
         var eventId = _store.AppendEvent(
             day, occurredAt,
             new Cadence.Core.Store.Actor { Id = "mcp-client", Type = "agent", Name = _clientName },
-            "plan.add",
-            JsonSerializer.Serialize(payload),
-            Cadence.Core.EntryKind.PlanTask);
+            "plan.added",
+            JsonSerializer.Serialize(payload));
 
         return $"Plan added for {day}: {task} (event {eventId})";
     }
@@ -298,7 +296,8 @@ public sealed class CadenceMcpServer : IDisposable
 
         var day = Cadence.Core.Time.LocalDate.Today();
         var events = _store.ReadLedger(day);
-        var witness = Cadence.Core.Witness.Witness.Generate(_store.GetHeadHash());
+        var witness = _store.WitnessCheckpoint(day, Cadence.Core.Witness.Witness.StandUp,
+            new Cadence.Core.Store.Actor { Id = "mcp-client", Type = "agent", Name = _clientName });
 
         var text = $"Stand-up for {day}\nEvents: {events.Count}\nWitness: {witness}";
 

@@ -138,12 +138,11 @@ public sealed class Store : IDisposable
         _detector = new StoreChangeDetector(_store);
     }
 
-    public ulong AppendEvent(string day, DateTimeOffset occurredAt, Actor actor, string type, string payloadJson,
-        EntryKind kind = EntryKind.Activity)
+    public ulong AppendEvent(string day, DateTimeOffset occurredAt, Actor actor, string type, string payloadJson)
     {
         var prevHash = _store.GetHeadHash();
         var eventHash = Cadence.Core.Hashing.Sha256Hasher.HashEvent(
-            prevHash, day, occurredAt, EntryOrigin.Self, kind, payloadJson);
+            prevHash, day, occurredAt, EntryOrigin.Self, EntryKind.Activity, payloadJson);
 
         // Map to LedgerEvent for storage
         var ledgerEvent = new Cadence.Core.LedgerEvent
@@ -154,11 +153,11 @@ public sealed class Store : IDisposable
             EventHash = eventHash,
             OccurredAt = occurredAt,
             Origin = EntryOrigin.Self,
-            Kind = kind,
+            Kind = EntryKind.Activity,
             PayloadJson = payloadJson,
         };
 
-        var id = _store.AppendLedgerEvent(day, prevHash, occurredAt, EntryOrigin.Self, kind, payloadJson);
+        var id = _store.AppendLedgerEvent(day, prevHash, occurredAt, EntryOrigin.Self, EntryKind.Activity, payloadJson);
         return id;
     }
 
@@ -166,6 +165,47 @@ public sealed class Store : IDisposable
         _store.ReadLedger(day);
 
     public ulong GetHeadHash() => _store.GetHeadHash();
+
+    /// <summary>The newest event in the ledger, or null when it is empty. The witness rule reads it.</summary>
+    public Cadence.Core.LedgerEvent? ReadHead() => _store.ReadHead();
+
+    /// <summary>
+    /// The witness for a day, appending a witness.checkpoint unless the head already is one for the same day
+    /// and purpose. Copying the stand-up twice with nothing new in between gives the same code, so the ledger
+    /// does not grow on every copy. Matches macOS Cadence Witness.swift.
+    /// </summary>
+    public string WitnessCheckpoint(string day, string purpose, Actor actor)
+    {
+        var head = ReadHead();
+        if (head != null && IsWitnessCheckpoint(head.PayloadJson, day, purpose))
+            return Cadence.Core.Witness.Witness.Code(head.EventHash);
+
+        var payload = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            type = "witness.checkpoint",
+            day,
+            purpose,
+        });
+        AppendEvent(day, DateTimeOffset.UtcNow, actor, "witness.checkpoint", payload);
+        var appended = ReadHead();
+        return Cadence.Core.Witness.Witness.Code(appended?.EventHash ?? 0);
+    }
+
+    private static bool IsWitnessCheckpoint(string payloadJson, string day, string purpose)
+    {
+        try
+        {
+            using var document = System.Text.Json.JsonDocument.Parse(payloadJson);
+            var root = document.RootElement;
+            return root.TryGetProperty("type", out var type) && type.GetString() == "witness.checkpoint"
+                && root.TryGetProperty("day", out var dayValue) && dayValue.GetString() == day
+                && root.TryGetProperty("purpose", out var purposeValue) && purposeValue.GetString() == purpose;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     public StoreChange? DetectChange() => _detector.Detect();
 

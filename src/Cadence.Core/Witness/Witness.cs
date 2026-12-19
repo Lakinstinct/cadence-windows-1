@@ -10,40 +10,30 @@ namespace Cadence.Core.Witness;
 /// </summary>
 public static class Witness
 {
-    // Crockford base32: 0-9 and A-Z without I, L, O and U.
-    private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    /// <summary>The purpose the stand-up copy uses, as the Mac names it.</summary>
+    public const string StandUp = "stand-up";
 
     /// <summary>
-    /// Generate a 16-character witness code from a head hash.
+    /// A witness code: the first 16 hex characters of a `witness.checkpoint` event's hash, lowercase.
+    /// The Mac keeps the whole 64-character hash; this port stores its 64-bit prefix, whose 8 bytes are the
+    /// first 8 digest bytes, so their hex is the same first 16 characters.
     /// </summary>
-    public static string Generate(ulong headHash)
+    public static string Code(ulong eventHash)
     {
-        // Spread the 8 hash bytes over 16 symbols so no position repeats another.
-        var digest = SHA256.HashData(BitConverter.GetBytes(headHash));
-        var sb = new StringBuilder(16);
-        var bit = 0;
-        for (int i = 0; i < 16; i++)
-        {
-            var value = 0;
-            for (int b = 0; b < 5; b++)
-            {
-                var byteIndex = bit >> 3;
-                var bitIndex = 7 - (bit & 7);
-                value = (value << 1) | ((digest[byteIndex] >> bitIndex) & 1);
-                bit++;
-            }
-            sb.Append(Alphabet[value]);
-        }
-        return sb.ToString();
+        var bytes = BitConverter.GetBytes(eventHash);
+        var text = new StringBuilder(16);
+        foreach (var b in bytes)
+            text.Append(b.ToString("x2"));
+        return text.ToString();
     }
 
     /// <summary>
-    /// Verify a witness code against a head hash.
+    /// Verify a witness code against an event hash.
     /// </summary>
-    public static bool Verify(string code, ulong headHash)
+    public static bool Verify(string code, ulong eventHash)
     {
         if (string.IsNullOrEmpty(code) || code.Length != 16)
             return false;
-        return Generate(headHash) == code;
+        return Code(eventHash) == code.ToLowerInvariant();
     }
 }

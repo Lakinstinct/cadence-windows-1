@@ -30,9 +30,6 @@ public enum EntryKind : byte
     Incident = 6,
     GenAI = 7,
     Leave = 8,
-    DaySealed = 9,
-    TaskSlipped = 10,
-    TaskDropped = 11,
 }
 
 /// <summary>

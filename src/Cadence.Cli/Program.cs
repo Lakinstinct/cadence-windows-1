@@ -88,17 +88,17 @@ public class Program
             var eventId = store.AppendEvent(
                 day, occurredAt,
                 new Cadence.Core.Store.Actor { Id = "user", Type = "user" },
-                "activity.log",
+                "entry.created",
                 JsonSerializer.Serialize(new
                 {
+                    type = "entry.created",
                     description = candidate.Description,
                     ticket = candidate.Ticket,
                     time = candidate.Time,
                     duration = candidate.Duration,
                     tags = candidate.Tags,
                     origin = "self",
-                }),
-                Cadence.Core.EntryKind.Activity);
+                }));
 
             if (json)
             {
@@ -135,14 +135,14 @@ public class Program
             var eventId = store.AppendEvent(
                 day, occurredAt,
                 new Cadence.Core.Store.Actor { Id = "user", Type = "user" },
-                "plan.add",
+                "plan.added",
                 JsonSerializer.Serialize(new
                 {
+                    type = "plan.added",
                     description = task,
                     day,
                     action = "plan_add",
-                }),
-                Cadence.Core.EntryKind.PlanTask);
+                }));
 
             if (json)
             {
@@ -199,7 +199,9 @@ public class Program
             var d = Cadence.Core.Time.LocalDate.Today();
             using var store = new StoreDb(dbPath);
             var events = store.ReadLedger(d);
-            var witness = Cadence.Core.Witness.Witness.Generate(store.GetHeadHash());
+
+            var witness = store.WitnessCheckpoint(d, Cadence.Core.Witness.Witness.StandUp,
+                new Cadence.Core.Store.Actor { Id = "cli", Type = "user" });
 
             var text = $"Stand-up for {d}\nEvents: {events.Count}\nWitness: {witness}";
 

@@ -177,8 +177,7 @@ public sealed class SpoolDrain : IDisposable
                     day, DateTimeOffset.UtcNow,
                     new Cadence.Core.Store.Actor { Id = "claude-code", Type = "agent" },
                     $"hook.{evtType}",
-                    payload,
-                    Cadence.Core.EntryKind.Activity);
+                    payload);
 
                 drained++;
             }

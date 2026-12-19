@@ -18,9 +18,6 @@ public sealed class CollectorResult
     public string? RawOutput { get; set; }
     public bool Success { get; set; }
     public string? Error { get; set; }
-    public bool Skipped { get; set; }
-    public string? SkipReason { get; set; }
-    public string? Note { get; set; }
 }
 
 public sealed class ProposedEntry
@@ -82,8 +79,7 @@ public sealed class CollectorRunner : IDisposable
                         entry.OccurredAt,
                         new Cadence.Core.Store.Actor { Id = collector.Name, Type = "agent" },
                         $"collect.{collector.Name.ToLower()}",
-                        JsonSerializer.Serialize(payload),
-                        entry.Kind);
+                        JsonSerializer.Serialize(payload));
                 }
 
                 results.Add(result);
@@ -138,8 +134,7 @@ public sealed class CollectorRunner : IDisposable
                     entry.OccurredAt,
                     new Cadence.Core.Store.Actor { Id = name, Type = "agent" },
                     $"collect.{name.ToLower()}",
-                    JsonSerializer.Serialize(payload),
-                    entry.Kind);
+                    JsonSerializer.Serialize(payload));
             }
 
             return result;
