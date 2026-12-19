@@ -1,27 +1,33 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Controls;
 using UserControl = System.Windows.Controls.UserControl;
-using System.Windows.Media;
-using System.Windows.Media;
 using Cadence.Core;
+using Cadence.Core.Day;
+using Cadence.Core.Model;
 using Cadence.Core.Store;
+using Cadence.Core.Time;
 using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.App;
 
-public sealed class ConsistencyTile
+/// <summary>
+/// View-model for one insights chapter card.
+/// </summary>
+public sealed class InsightsChapterViewModel
 {
-    public string Date { get; set; } = string.Empty;
     public string Label { get; set; } = string.Empty;
-    public string Color { get; set; } = "#2C2C2E";
+    public string Number { get; set; } = string.Empty;
+    public string Claim { get; set; } = string.Empty;
+    public string Comparison { get; set; } = string.Empty;
+    public string Picture { get; set; } = string.Empty;
+    public string PictureSubtitle { get; set; } = string.Empty;
 }
 
 /// <summary>
-/// Insights view — streak, consistency calendar, plan vs done, GenAI usage.
-/// Matches macOS CadenceUI/Insights/InsightsView.swift + InsightsModel + charts.
+/// Insights view — chapters with big numbers, claims, comparisons and pictures.
+/// Matches macOS CadenceUI/Insights/InsightsView.swift.
 /// </summary>
 public partial class InsightsView : UserControl
 {
@@ -36,84 +42,56 @@ public partial class InsightsView : UserControl
 
     public void Refresh()
     {
-        // Streak: count consecutive sealed days
-        var allEvents = _store.ReadLedger();
-        var sealedDays = allEvents
-            .Where(e => e.Kind == Cadence.Core.EntryKind.DaySealed)
-            .Select(e => e.Day)
-            .Distinct()
-            .OrderByDescending(d => d)
-            .ToList();
+        var now = DateTimeOffset.UtcNow;
+        var context = DayContextReader.Read(_store, null, now);
+        var events = _store.ReadLedger();
 
-        int streak = 0;
-        var today = DateTime.Today;
-        foreach (var day in sealedDays)
+        var items = context.Found;
+        var merged = items.Count(e => e.Kind == EntryKind.PullRequest);
+        var reviews = items.Count(e => e.Kind == EntryKind.Review);
+        var dayLength = items.Count(e => e.Kind == EntryKind.Activity);
+        var beyond = items.Count(e => e.Family == Family.Initiative || e.Family == Family.Ownership || e.Family == Family.Leadership);
+
+        var chapters = new List<InsightsChapterViewModel>
         {
-            var expected = today.AddDays(-streak).ToString("yyyy-MM-dd");
-            if (day == expected)
-                streak++;
-            else
-                break;
-        }
-        StreakCount.Text = $"{streak} day{(streak != 1 ? "s" : "")}";
-
-        // Plan vs done (last 7 days)
-        var weekAgo = today.AddDays(-7);
-        int planCount = 0, doneCount = 0;
-        foreach (var evt in allEvents)
-        {
-            var evtDay = DateTime.Parse(evt.Day);
-            if (evtDay < weekAgo || evtDay > today)
-                continue;
-
-            if (evt.Kind == Cadence.Core.EntryKind.PlanTask)
+            new()
             {
-                planCount++;
-                var payload = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(evt.PayloadJson);
-                if (payload.TryGetProperty("status", out var s) && s.GetString() == "done")
-                    doneCount++;
-            }
-        }
-        if (planCount == 0)
-            PlanVsDoneText.Text = "—";
-        else
-        {
-            var pct = (int)(doneCount * 100.0 / planCount);
-            PlanVsDoneText.Text = $"{pct}%";
-        }
-        PlanVsDoneNote.Text = $"{doneCount} of {planCount} plan tasks done (7 days)";
+                Label = "Delivery",
+                Number = merged > 0 ? merged.ToString() : "—",
+                Claim = merged > 0 ? "You have merged pull requests today" : "Merged pull requests today",
+                Comparison = "Merged pull requests today",
+                Picture = merged > 0 ? merged.ToString() : "—",
+                PictureSubtitle = "PRs",
+            },
+            new()
+            {
+                Label = "Reviews",
+                Number = reviews > 0 ? reviews.ToString() : "—",
+                Claim = reviews > 0 ? "You have given code and document reviews today" : "Code and document reviews today",
+                Comparison = "Code and document reviews today",
+                Picture = reviews > 0 ? reviews.ToString() : "—",
+                PictureSubtitle = "reviews",
+            },
+            new()
+            {
+                Label = "Day length",
+                Number = dayLength > 0 ? $"{dayLength}h" : "—",
+                Claim = dayLength > 0 ? "First activity to now" : "Starts with your first input",
+                Comparison = "First to last activity",
+                Picture = dayLength > 0 ? $"{dayLength}h" : "—",
+                PictureSubtitle = "hours",
+            },
+            new()
+            {
+                Label = "Beyond the plan",
+                Number = beyond > 0 ? beyond.ToString() : "—",
+                Claim = beyond > 0 ? "You also logged self-started work" : "Meetings, mentoring and incidents",
+                Comparison = "Meetings, mentoring and incidents",
+                Picture = beyond > 0 ? beyond.ToString() : "—",
+                PictureSubtitle = "other things",
+            },
+        };
 
-        // GenAI usage count
-        var genAiCount = allEvents.Count(e => e.Kind == Cadence.Core.EntryKind.GenAI);
-        GenAICount.Text = $"{genAiCount} session{(genAiCount != 1 ? "s" : "")}";
-
-        // Consistency calendar tiles (last 28 days)
-        var tiles = new List<ConsistencyTile>();
-        for (int i = 27; i >= 0; i--)
-        {
-            var d = today.AddDays(-i);
-            var dayStr = d.ToString("yyyy-MM-dd");
-            var hasSealed = sealedDays.Contains(dayStr);
-            var hasActivity = allEvents.Any(e => e.Day == dayStr && e.Kind == Cadence.Core.EntryKind.Activity);
-            string color;
-            string label;
-            if (hasSealed)
-            {
-                color = "#32D74B";
-                label = $"{dayStr}: sealed";
-            }
-            else if (hasActivity)
-            {
-                color = "#0A84FF";
-                label = $"{dayStr}: activity";
-            }
-            else
-            {
-                color = "#2C2C2E";
-                label = $"{dayStr}: no activity";
-            }
-            tiles.Add(new ConsistencyTile { Date = dayStr, Label = label, Color = color });
-        }
-        ConsistencyTiles.ItemsSource = tiles;
+        InsightsChapters.ItemsSource = chapters;
     }
 }

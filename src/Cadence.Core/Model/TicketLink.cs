@@ -89,9 +89,11 @@ public enum Family : byte
     Incident = 3,
     Mentoring = 4,
     Learning = 5,
-    Presence = 6,
-    Ai = 7,
-    Note = 8,
+    Ownership = 6,
+    Leadership = 7,
+    Presence = 8,
+    Ai = 9,
+    Note = 10,
 }
 
 /// <summary>

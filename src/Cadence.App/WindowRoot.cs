@@ -55,7 +55,8 @@ public partial class WindowRoot : Window
             "insights" => new InsightsView(_store),
             "proof" => new ProofView(),
             "recap" => new RecapView(_store),
-            "inbox" => new InboxView(),
+            "inbox" => new InboxView(_store),
+            "settings" => new SettingsView(),
             _ => new TodayView(_store),
         };
 

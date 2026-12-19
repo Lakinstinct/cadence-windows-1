@@ -1,28 +1,44 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Linq;
 using System.Windows.Controls;
 using UserControl = System.Windows.Controls.UserControl;
-using System.Windows.Media;
 using Cadence.Core;
+using Cadence.Core.Day;
+using Cadence.Core.Model;
 using Cadence.Core.Store;
+using Cadence.Core.Time;
 using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.App;
 
-public sealed class LogEntryViewModel
+/// <summary>
+/// View-model for one log day group.
+/// </summary>
+public sealed class LogDayViewModel
 {
     public string Day { get; set; } = string.Empty;
-    public string Time { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-    public string Origin { get; set; } = string.Empty;
+    public string? History { get; set; }
+    public List<LogEntryViewModel> Entries { get; set; } = new();
 }
 
 /// <summary>
-/// Log view — browse all entries with filtering.
-/// Matches macOS CadenceUI/Log/LogView.swift + LogModel/LogContent/LogLine.
+/// View-model for one log entry row.
+/// </summary>
+public sealed class LogEntryViewModel
+{
+    public string Time { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string? Ticket { get; set; }
+    public string Origin { get; set; } = string.Empty;
+    public Cadence.Core.Family Family { get; set; } = Cadence.Core.Family.Delivery;
+    public string FamilyColor { get; set; } = "#8E8E93";
+}
+
+/// <summary>
+/// Log view — everything, newest first, grouped by day, with search and kind/origin chips.
+/// Matches macOS CadenceUI/Log/LogView.swift + LogScreen.
 /// </summary>
 public partial class LogView : UserControl
 {
@@ -37,49 +53,61 @@ public partial class LogView : UserControl
 
     public void Refresh()
     {
-        var allEvents = _store.ReadLedger(); // all days
-        var vms = new List<LogEntryViewModel>();
-        foreach (var evt in allEvents.OrderByDescending(e => e.OccurredAt))
-        {
-            var payload = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(evt.PayloadJson);
-            vms.Add(new LogEntryViewModel
+        var now = DateTimeOffset.UtcNow;
+        var context = DayContextReader.Read(_store, null, now);
+        var events = _store.ReadLedger();
+
+        // Group entries by day (newest first)
+        var entryEvents = events.Where(e => e.Kind == Cadence.Core.EntryKind.Activity)
+            .OrderByDescending(e => e.OccurredAt).ToList();
+
+        var byDay = entryEvents.GroupBy(e => e.Day)
+            .OrderByDescending(g => g.Key)
+            .Select(g => new LogDayViewModel
             {
-                Day = evt.Day,
-                Time = evt.OccurredAt.ToString("HH:mm"),
-                Description = payload.TryGetProperty("description", out var d) ? d.GetString() ?? string.Empty : string.Empty,
-                Origin = evt.Origin.ToString(),
-            });
-        }
-        LogEntries.ItemsSource = vms;
+                Day = FormatDay(g.Key),
+                Entries = g.Select(e =>
+                {
+                    var payload = System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(e.PayloadJson);
+                    var title = payload.TryGetProperty("title", out var t) ? t.GetString() ?? string.Empty : string.Empty;
+                    return new LogEntryViewModel
+                    {
+                        Time = e.OccurredAt.ToString("HH:mm"),
+                        Title = title,
+                        Ticket = null,
+                        Origin = e.Origin.ToString(),
+                        Family = Family.Delivery,
+                        FamilyColor = FamilyColor(Cadence.Core.Family.Delivery),
+                    };
+                }).ToList(),
+            }).ToList();
+
+        LogDays.ItemsSource = byDay;
     }
 
-    private void ExportProof_Click(object sender, System.Windows.RoutedEventArgs e)
+    private static string FormatDay(string date)
     {
-        // Open a save file dialog
-        var dlg = new Microsoft.Win32.SaveFileDialog
+        if (DateTime.TryParse(date, out var d))
         {
-            Title = "Export Proof",
-            FileName = $"cadence-proof-{DateTime.UtcNow:yyyy-MM-dd}.json",
-            DefaultExt = ".json",
-            Filter = "JSON files (*.json)|*.json",
-        };
-        if (dlg.ShowDialog() == true)
-        {
-            var from = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");
-            var to = DateTime.UtcNow.ToString("yyyy-MM-dd");
-
-            using var store = _store;
-            var exporter = new Cadence.Core.Proof.ProofExport();
-            var allEvents = new System.Collections.Generic.List<Cadence.Core.LedgerEvent>();
-            var fromDate = DateTime.Parse(from);
-            var toDate = DateTime.Parse(to);
-            for (var d = fromDate; d <= toDate; d = d.AddDays(1))
-            {
-                allEvents.AddRange(store.ReadLedger(d.ToString("yyyy-MM-dd")));
-            }
-
-            var proofJson = exporter.Export(allEvents, from, to);
-            File.WriteAllText(dlg.FileName, proofJson);
+            var today = DateTime.Today;
+            if (d.Date == today) return "Today";
+            if (d.Date == today.AddDays(-1)) return "Yesterday";
+            return d.ToString("dddd, MMMM d");
         }
+        return date;
+    }
+
+    private static string FamilyColor(Cadence.Core.Family family)
+    {
+        return family switch
+        {
+            Cadence.Core.Family.Delivery => "#22C98A",
+            Cadence.Core.Family.Review => "#5B93FF",
+            Cadence.Core.Family.Initiative => "#FF8438",
+            Cadence.Core.Family.Ownership => "#FFBE16",
+            Cadence.Core.Family.Leadership => "#FF5FA2",
+            Cadence.Core.Family.Ai => "#8A66FF",
+            _ => "#8E8E93",
+        };
     }
 }

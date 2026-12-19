@@ -3,26 +3,38 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="WindowRoot.xaml">
     <Application.Resources>
-        <!-- Cadence design tokens: Segoe UI system font, Geist Mono for tickets/times/hashes -->
-        <SolidColorBrush x:Key="MarkColor" Color="#0A84FF" />
-        <SolidColorBrush x:Key="MarkBackground" Color="#1C1C1E" />
+        <!-- Cadence design tokens: dark theme matching macOS Cadence -->
+        <!-- Backgrounds -->
+        <SolidColorBrush x:Key="Background" Color="#1C1C1E" />
+        <SolidColorBrush x:Key="Surface" Color="#2C2C2E" />
+        <SolidColorBrush x:Key="SurfaceElevated" Color="#3A3A3C" />
+        <SolidColorBrush x:Key="Border" Color="#3A3A3C" />
         <SolidColorBrush x:Key="PanelBackground" Color="#1C1C1E" />
         <SolidColorBrush x:Key="PanelBorder" Color="#3A3A3C" />
+
+        <!-- Text -->
         <SolidColorBrush x:Key="TextPrimary" Color="#FFFFFF" />
         <SolidColorBrush x:Key="TextSecondary" Color="#8E8E93" />
         <SolidColorBrush x:Key="TextTertiary" Color="#636366" />
+
+        <!-- Accent -->
         <SolidColorBrush x:Key="AccentColor" Color="#0A84FF" />
         <SolidColorBrush x:Key="Accent" Color="#0A84FF" />
         <SolidColorBrush x:Key="AccentSecondary" Color="#32D74B" />
         <SolidColorBrush x:Key="AccentWarning" Color="#FF9F0A" />
         <SolidColorBrush x:Key="AccentDanger" Color="#FF453A" />
+
+        <!-- Semantic -->
         <SolidColorBrush x:Key="Success" Color="#32D74B" />
         <SolidColorBrush x:Key="Warning" Color="#FF9F0A" />
         <SolidColorBrush x:Key="Error" Color="#FF453A" />
-        <SolidColorBrush x:Key="Surface" Color="#2C2C2E" />
-        <SolidColorBrush x:Key="SurfaceElevated" Color="#3A3A3C" />
-        <SolidColorBrush x:Key="Border" Color="#3A3A3C" />
+
+        <!-- Fonts -->
         <FontFamily x:Key="SystemFont">Segoe UI</FontFamily>
         <FontFamily x:Key="MonoFont">Geist Mono</FontFamily>
+
+        <!-- Corner radius for cards -->
+        <CornerRadius x:Key="CardRadius">12</CornerRadius>
+        <CornerRadius x:Key="SmallRadius">6</CornerRadius>
     </Application.Resources>
 </Application>

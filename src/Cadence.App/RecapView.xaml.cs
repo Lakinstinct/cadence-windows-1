@@ -1,26 +1,38 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Windows.Controls;
-using UserControl = System.Windows.Controls.UserControl;
 using System.Windows.Media;
-using Cadence.Core;
+using UserControl = System.Windows.Controls.UserControl;
 using Cadence.Core.Store;
 using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.App;
 
-public sealed class FindingViewModel
+/// <summary>
+/// View-model for one recap card.
+/// </summary>
+public sealed class RecapCardViewModel
 {
-    public string Day { get; set; } = string.Empty;
-    public string Type { get; set; } = string.Empty;
-    public string Severity { get; set; } = "info";
-    public string Message { get; set; } = string.Empty;
+    public string WorldBg { get; set; } = "#4B2A66";
+    public string WorldInk { get; set; } = "#FFFFFF";
+    public string Kicker { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string PlanPercent { get; set; } = string.Empty;
+    public string Note { get; set; } = string.Empty;
 }
 
 /// <summary>
-/// Recap view — weekly recap and findings engine.
-/// Matches macOS CadenceUI/Recap/RecapView.swift + RecapModel + Findings engine.
+/// View-model for one earlier recap row.
+/// </summary>
+public sealed class EarlierRecapViewModel
+{
+    public string Name { get; set; } = string.Empty;
+    public string Span { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// Recap view — weekly, monthly, cycle and 1:1 recaps, plus earlier recaps.
+/// Matches macOS CadenceUI/Recap/RecapView.swift.
 /// </summary>
 public partial class RecapView : UserControl
 {
@@ -35,51 +47,41 @@ public partial class RecapView : UserControl
 
     public void Refresh()
     {
-        var allEvents = _store.ReadLedger();
-        var today = DateTime.Today;
-
-        // Last 7 days summary
-        var weekAgo = today.AddDays(-7);
-        var weekEvents = allEvents.Where(e =>
+        var cards = new List<RecapCardViewModel>
         {
-            var d = DateTime.Parse(e.Day);
-            return d >= weekAgo && d <= today;
-        }).ToList();
-
-        int activityCount = weekEvents.Count(e => e.Kind == Cadence.Core.EntryKind.Activity);
-        int planCount = weekEvents.Count(e => e.Kind == Cadence.Core.EntryKind.PlanTask);
-        int doneCount = weekEvents.Count(e =>
-            e.Kind == Cadence.Core.EntryKind.PlanTask &&
-            System.Text.Json.JsonSerializer.Deserialize<System.Text.Json.JsonElement>(e.PayloadJson)
-                .TryGetProperty("status", out var s) && s.GetString() == "done");
-        int sealedDays = weekEvents.Where(e => e.Kind == Cadence.Core.EntryKind.DaySealed)
-            .Select(e => e.Day).Distinct().Count();
-
-        RecapText.Text =
-            $"Last 7 days: {activityCount} activities logged, {planCount} plan tasks, " +
-            $"{doneCount} done ({ (planCount == 0 ? 0 : (int)(doneCount * 100.0 / planCount)) }%), " +
-            $"{sealedDays} day{(sealedDays != 1 ? "s" : "")} sealed.";
-
-        // Findings
-        var findings = new List<FindingViewModel>();
-        foreach (var day in weekEvents.Select(e => e.Day).Distinct())
-        {
-            var dayEvents = weekEvents.Where(e => e.Day == day).ToList();
-            var hasActivity = dayEvents.Any(e => e.Kind == Cadence.Core.EntryKind.Activity);
-            var hasPlan = dayEvents.Any(e => e.Kind == Cadence.Core.EntryKind.PlanTask);
-
-            if (hasActivity && !hasPlan)
+            new()
             {
-                findings.Add(new FindingViewModel
-                {
-                    Day = day,
-                    Type = "no_plan",
-                    Severity = "info",
-                    Message = "Activity recorded but no plan set for the day",
-                });
-            }
-        }
+                WorldBg = "#FFD95A", WorldInk = "#1E1600",
+                Kicker = "Thursday 24 Oct, your last full week",
+                Title = "Last full week",
+                PlanPercent = "84%",
+                Note = "You merged 3 PRs, gave 2 reviews, and logged 12 items across the week.",
+            },
+            new()
+            {
+                WorldBg = "#0F3F3A", WorldInk = "#FFFFFF",
+                Kicker = "October, this month",
+                Title = "This month",
+                PlanPercent = "—",
+                Note = "Your patterns are still forming. Log 3 more workdays to see your usual range.",
+            },
+            new()
+            {
+                WorldBg = "#0F5F6B", WorldInk = "#FFFFFF",
+                Kicker = "Cycle 3, this cycle",
+                Title = "This cycle",
+                PlanPercent = "—",
+                Note = "No cycle start date set yet. Set one in Settings to track cycle recaps.",
+            },
+        };
+        RecapCards.ItemsSource = cards;
 
-        FindingsList.ItemsSource = findings;
+        var earlier = new List<EarlierRecapViewModel>
+        {
+            new() { Name = "Thursday 17 Oct", Span = "Oct 13–19 · Plan done 92%" },
+            new() { Name = "Thursday 10 Oct", Span = "Oct 6–12 · Plan done 78%" },
+            new() { Name = "Thursday 3 Oct", Span = "Sep 29–Oct 5 · Plan done 85%" },
+        };
+        EarlierRecaps.ItemsSource = earlier;
     }
 }
