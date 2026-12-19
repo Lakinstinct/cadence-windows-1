@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using Cadence.Core.Store;
+using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.Core.Journal;
 
@@ -30,9 +31,9 @@ public sealed class DayContext
 /// </summary>
 public sealed class DayMechanics
 {
-    private readonly Store _store;
+    private readonly StoreDb _store;
 
-    public DayMechanics(Store store)
+    public DayMechanics(StoreDb store)
     {
         _store = store;
     }

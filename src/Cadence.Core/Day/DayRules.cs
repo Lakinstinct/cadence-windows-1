@@ -60,7 +60,7 @@ public static class Streak
     public static int Compute(List<string> sealedDays, DateTimeOffset? asOf = null)
     {
         var sorted = sealedDays.OrderByDescending(d => d).ToList();
-        var today = (asOf ?? DateTimeOffset.UtcNow).Date.ToString("yyyy-MM-dd");
+        var today = (asOf ?? DateTimeOffset.UtcNow).Date;
         int streak = 0;
 
         foreach (var day in sorted)
