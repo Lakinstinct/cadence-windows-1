@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Cadence.Core;
 using Cadence.Core.Store;
 using StoreDb = Cadence.Core.Store.Store;
 
@@ -47,7 +48,7 @@ public sealed class CadenceMcpServer : IDisposable
 
         try
         {
-            var result = req.Method switch
+            JsonElement? result = req.Method switch
             {
                 "initialize" => HandleInitialize(req),
                 "initialized" => null, // notification, no response
@@ -107,7 +108,7 @@ public sealed class CadenceMcpServer : IDisposable
 
     private JsonElement HandleToolsList()
     {
-        var tools = new[]
+        var tools = new object[]
         {
             new
             {
@@ -165,7 +166,7 @@ public sealed class CadenceMcpServer : IDisposable
             "cadence.log" => HandleLogTool(args),
             "cadence.plan.add" => HandlePlanAddTool(args),
             "cadence.read" => HandleReadTool(args),
-            _ => throw new McpException(JsonRpc.MethodNotFound, $"Unknown tool: {name}"),
+            _ => throw new McpException(McpErrors.MethodNotFound, $"Unknown tool: {name}"),
         };
 
         return JsonSerializer.SerializeToElement(new { content = new[] { new { type = "text", text = result } } });
@@ -294,7 +295,7 @@ public sealed class CadenceMcpServer : IDisposable
     {
         var name = req.Params.GetProperty("name").GetString()!;
         if (name != "cadence.standup")
-            throw new McpException(JsonRpc.MethodNotFound, $"Unknown prompt: {name}");
+            throw new McpException(McpErrors.MethodNotFound, $"Unknown prompt: {name}");
 
         var day = Cadence.Core.Time.LocalDate.Today();
         var events = _store.ReadLedger(day);
