@@ -25,10 +25,12 @@
                          Background="Transparent" BorderThickness="0"
                          Foreground="{StaticResource TextPrimary}"
                          FontSize="13" />
-                <Button Grid.Column="1" Content="Export Proof" Click="ExportProof_Click"
-                        Padding="12,8" FontSize="13"
-                        Background="{StaticResource Accent}" BorderThickness="0" CornerRadius="6"
-                        Foreground="{StaticResource TextPrimary}" />
+                <Border Grid.Column="1" CornerRadius="6" Padding="1">
+                    <Button Content="Export Proof" Click="ExportProof_Click"
+                            Padding="12,8" FontSize="13"
+                            Background="{StaticResource Accent}" BorderThickness="0"
+                            Foreground="{StaticResource TextPrimary}" />
+                </Border>
             </Grid>
         </Border>
 

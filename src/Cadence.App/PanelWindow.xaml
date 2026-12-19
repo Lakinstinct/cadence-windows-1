@@ -69,8 +69,7 @@
                                FontFamily="{StaticResource SystemFont}"
                                FontSize="11"
                                FontWeight="SemiBold"
-                               Margin="0,0,0,8"
-                               TextTransform="Uppercase" />
+                               Margin="0,0,0,8" />
 
                     <ItemsControl x:Name="PlanItems">
                         <ItemsControl.ItemTemplate>

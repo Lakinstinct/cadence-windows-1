@@ -66,7 +66,7 @@ public sealed class TranscriptsCollector : ICollector
                                 Description = $"Claude Code session: {type}",
                                 Time = timestamp.ToString("HH:mm"),
                                 OccurredAt = timestamp,
-                                Tags = new List<string> { "claude-code", type },
+                                Tags = new List<string> { "claude-code", type ?? "unknown" },
                             });
                             sessionCount++;
                         }
