@@ -37,7 +37,7 @@ public partial class WindowRoot : Window
     private void NavigateTo(string section)
     {
         // Clear content
-        ContentArea.Child = null;
+        ContentArea.Content = null;
 
         // Update nav button states
         foreach (var btn in NavPanel.Children.OfType<Button>())
@@ -50,15 +50,14 @@ public partial class WindowRoot : Window
             "today" => new TodayView(_store),
             "log" => new LogView(_store),
             "insights" => new InsightsView(_store),
-            "proof" => new ProofView(_store),
+            "proof" => new ProofView(),
             "recap" => new RecapView(_store),
-            "inbox" => new InboxView(_store),
-            "settings" => new SettingsView(),
+            "inbox" => new InboxView(),
             _ => new TodayView(_store),
         };
 
         if (_currentView != null)
-            ContentArea.Child = _currentView;
+            ContentArea.Content = _currentView;
     }
 
     private void NavToday_Click(object sender, RoutedEventArgs e) => NavigateTo("today");

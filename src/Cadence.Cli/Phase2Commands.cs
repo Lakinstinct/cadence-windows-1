@@ -2,6 +2,7 @@ using System;
 using System.CommandLine;
 using System.Text.Json;
 using Cadence.Core;
+using Cadence.Core.Collectors;
 using Cadence.Core.Collectors.GitHub;
 using Cadence.Core.Collectors.Transcripts;
 using Cadence.Core.Store;

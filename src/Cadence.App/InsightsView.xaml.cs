@@ -4,8 +4,10 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media;
 using Cadence.Core;
 using Cadence.Core.Store;
+using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.App;
 

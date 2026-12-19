@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Cadence.Core;
 using Cadence.Core.Store;
+using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.App;
 
@@ -36,9 +38,9 @@ public partial class TodayView : UserControl
         var events = _store.ReadLedger(_today);
 
         // Day status
-        var sealed = events.Any(e => e.Kind == Cadence.Core.EntryKind.DaySealed);
-        DayStatusText.Text = sealed ? "Sealed" : "Open";
-        DayStatusText.Foreground = sealed
+        var isSealed = events.Any(e => e.Kind == Cadence.Core.EntryKind.DaySealed);
+        DayStatusText.Text = isSealed ? "Sealed" : "Open";
+        DayStatusText.Foreground = isSealed
             ? new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#32D74B"))
             : new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#FFFFFF"));
 
@@ -72,6 +74,6 @@ public partial class TodayView : UserControl
         }
         TodayEntries.ItemsSource = entryVms;
 
-        NoEntriesText.Visibility = entryVms.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        NoEntriesText.Visibility = entryVms.Count == 0 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
     }
 }

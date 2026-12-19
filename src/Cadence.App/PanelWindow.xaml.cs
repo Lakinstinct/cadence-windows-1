@@ -41,6 +41,9 @@ public partial class PanelWindow : Window
             "Cadence");
         _store = new StoreDb(System.IO.Path.Combine(dataDir, "cadence.db"));
 
+        PlanItemsList.ItemsSource = PlanItems;
+        EntryItemsList.ItemsSource = EntryItems;
+
         Refresh();
     }
 

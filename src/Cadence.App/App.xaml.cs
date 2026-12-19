@@ -4,7 +4,6 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
-using System.Windows.Forms;
 using Cadence.Core;
 using Cadence.Core.Store;
 using Cadence.Core.Time;
@@ -115,7 +114,7 @@ public partial class App : Application
         _trayMenu.Items.Add("-");
         _trayMenu.Items.Add("Exit", null, (s, e) => ShutdownApp());
 
-        _trayIcon = new NotifyIcon
+        _trayIcon = new System.Windows.Forms.NotifyIcon
         {
             Text = "Cadence",
             Icon = System.Drawing.SystemIcons.Application,
@@ -290,12 +289,12 @@ public static class Notifications
     {
         try
         {
-            using var icon = new NotifyIcon
+            using var icon = new System.Windows.Forms.NotifyIcon
             {
                 Visible = true,
                 Icon = System.Drawing.SystemIcons.Application,
             };
-            icon.ShowBalloonTip(5000, title, body, ToolTipIcon.Info);
+            icon.ShowBalloonTip(5000, title, body, System.Windows.Forms.ToolTipIcon.Info);
         }
         catch { /* best effort */ }
     }

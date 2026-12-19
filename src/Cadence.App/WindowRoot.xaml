@@ -31,7 +31,7 @@
                 </Border>
 
                 <!-- Navigation items -->
-                <StackPanel Grid.Row="1" Margin="0,16,0,0">
+                <StackPanel x:Name="NavPanel" Grid.Row="1" Margin="0,16,0,0">
                     <Button x:Name="NavToday" Tag="today" Click="NavToday_Click"
                             Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
                             Padding="16,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"

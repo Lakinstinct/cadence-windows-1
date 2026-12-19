@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Cadence.Core;
 using Cadence.Core.Store;
+using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.App;
 
@@ -54,7 +56,7 @@ public partial class RecapView : UserControl
 
         RecapText.Text =
             $"Last 7 days: {activityCount} activities logged, {planCount} plan tasks, " +
-            $"{doneCount} done ({planCount == 0 ? 0 : (int)(doneCount * 100.0 / planCount)}%), " +
+            "${doneCount} done ({ (planCount == 0 ? 0 : (int)(doneCount * 100.0 / planCount)) }%), "
             $"{sealedDays} day{(sealedDays != 1 ? "s" : "")} sealed.";
 
         // Findings
