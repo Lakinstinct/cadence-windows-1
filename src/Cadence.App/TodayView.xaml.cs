@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -26,6 +25,7 @@ public sealed class TodayPlanTaskViewModel
     public string? Ticket { get; set; }
     public string? Reason { get; set; }
     public bool IsDone { get; set; }
+    public string PebbleColor { get; set; } = "#EEEDF3";
 }
 
 /// <summary>
@@ -36,6 +36,23 @@ public sealed class TodayFoundViewModel
     public string Title { get; set; } = string.Empty;
     public string Origin { get; set; } = string.Empty;
     public string FamilyColor { get; set; } = "#8E8E93";
+}
+
+/// <summary>
+/// A colour world for a day state (matches macOS CadenceWorld).
+/// </summary>
+public sealed class ColorWorld
+{
+    public string Name { get; }
+    public string Bg { get; }
+    public string Ink { get; }
+
+    public ColorWorld(string name, string bg, string ink)
+    {
+        Name = name;
+        Bg = bg;
+        Ink = ink;
+    }
 }
 
 /// <summary>
@@ -56,7 +73,6 @@ public partial class TodayView : UserControl
         InitializeComponent();
         _store = store;
         Refresh();
-        ApplyHeroBrushes();
     }
 
     public void Refresh()
@@ -87,12 +103,46 @@ public partial class TodayView : UserControl
         SentenceText.Text = story.Sentence;
         SentenceText.Foreground = _worldInkBrush;
 
-        // Day status
+        // Day status + pills
         var isSealed = input.SealedAt != null;
         DayStatusText.Text = isSealed ? "Sealed" : "Open";
         DayStatusText.Foreground = isSealed
             ? new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#32D74B"))
             : _worldInkBrush;
+
+        // Layout-based visibility (matches macOS TodayLayout, derived from DayStory state)
+        var layout = DeriveLayout(story.State);
+        switch (layout)
+        {
+            case LayoutState.FirstRun:
+                FirstRunCard.Visibility = Visibility.Visible;
+                FailureCard.Visibility = Visibility.Collapsed;
+                YesterdayCard.Visibility = Visibility.Collapsed;
+                PlanDoneGrid.Visibility = Visibility.Collapsed;
+                ActionButtonsPanel.Visibility = Visibility.Collapsed;
+                break;
+            case LayoutState.StoreProblem:
+                FailureCard.Visibility = Visibility.Visible;
+                FirstRunCard.Visibility = Visibility.Collapsed;
+                YesterdayCard.Visibility = Visibility.Collapsed;
+                PlanDoneGrid.Visibility = Visibility.Collapsed;
+                ActionButtonsPanel.Visibility = Visibility.Collapsed;
+                break;
+            case LayoutState.YesterdayOpen:
+                YesterdayCard.Visibility = Visibility.Visible;
+                FirstRunCard.Visibility = Visibility.Collapsed;
+                FailureCard.Visibility = Visibility.Collapsed;
+                PlanDoneGrid.Visibility = Visibility.Collapsed;
+                ActionButtonsPanel.Visibility = Visibility.Visible;
+                break;
+            default: // Full, unplanned, day off
+                YesterdayCard.Visibility = Visibility.Collapsed;
+                FirstRunCard.Visibility = Visibility.Collapsed;
+                FailureCard.Visibility = Visibility.Collapsed;
+                PlanDoneGrid.Visibility = Visibility.Visible;
+                ActionButtonsPanel.Visibility = Visibility.Visible;
+                break;
+        }
 
         // --- Plan vs done ---
         var plan = context.Plan;
@@ -104,7 +154,7 @@ public partial class TodayView : UserControl
         PlanDetailText.Text = $"{pct}% of plan complete";
         DoneDetailText.Text = $"{done} of {plan.Count} resolved";
 
-        // Plan task rows
+        // Plan task rows with pebbles
         var planVms = plan.Select(t => new TodayPlanTaskViewModel
         {
             Id = t.Id,
@@ -112,17 +162,25 @@ public partial class TodayView : UserControl
             Ticket = t.Ticket,
             Reason = t.Status == "slipped" ? (t.SlipReason?.ToString() ?? "slipped") : null,
             IsDone = t.Status == "done",
+            PebbleColor = PebbleColorFor(t.Status),
         }).ToList();
         PlanItems.ItemsSource = planVms;
 
-        // --- Metrics ---
+        // --- Metrics (all four: delivery, reviews, day length, beyond the plan) ---
         var items = context.Found;
         var merged = items.Count(e => e.Kind == EntryKind.PullRequest);
         var reviews = items.Count(e => e.Kind == EntryKind.Review);
+        var dayLength = items.Count(e => e.Kind == EntryKind.Activity);
+        var beyond = items.Count(e => e.Family == Family.Initiative || e.Family == Family.Ownership || e.Family == Family.Leadership);
+
         DeliveryValue.Text = merged > 0 ? merged.ToString() : "—";
         DeliverySentence.Text = merged > 0 ? "You have merged pull requests today" : "Merged pull requests today";
         ReviewsValue.Text = reviews > 0 ? reviews.ToString() : "—";
         ReviewsSentence.Text = reviews > 0 ? "You have given code and document reviews today" : "Code and document reviews today";
+        DayLengthValue.Text = dayLength > 0 ? $"{dayLength}h" : "—";
+        DayLengthSentence.Text = dayLength > 0 ? "First activity to now" : "Starts with your first input";
+        BeyondValue.Text = beyond > 0 ? beyond.ToString() : "—";
+        BeyondSentence.Text = beyond > 0 ? "You also logged self-started work" : "Meetings, mentoring and incidents";
 
         // --- Found today ---
         var found = items.Where(e => e.Status == EntryStatus.Accepted && e.Family != Family.Presence && e.Family != Family.Ai).ToList();
@@ -133,11 +191,13 @@ public partial class TodayView : UserControl
             FamilyColor = FamilyColor(e.Family),
         }).ToList();
         NoFoundText.Visibility = found.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // Apply hero brushes
+        ApplyHeroBrushes();
     }
 
     private void ApplyHeroBrushes()
     {
-        // Find the hero Border and set its background
         var heroBorder = FindVisualChild<Border>(this, b => b.Name == "HeroBorder");
         if (heroBorder != null)
             heroBorder.Background = _worldBgBrush;
@@ -180,6 +240,39 @@ public partial class TodayView : UserControl
         };
     }
 
+    /// <summary>
+    /// Derives the Today layout from the day story state (matches macOS TodayLayout).
+    /// </summary>
+    private enum LayoutState
+    {
+        FirstRun,
+        StoreProblem,
+        YesterdayOpen,
+        Full,
+    }
+
+    private static LayoutState DeriveLayout(DayStory.DayState state)
+    {
+        return state switch
+        {
+            DayStory.DayState.FirstRun or DayStory.DayState.FirstSync or DayStory.DayState.Learning => LayoutState.FirstRun,
+            DayStory.DayState.StoreProblem => LayoutState.StoreProblem,
+            DayStory.DayState.YesterdayOpen or DayStory.DayState.ClosedUnsealed => LayoutState.YesterdayOpen,
+            _ => LayoutState.Full,
+        };
+    }
+
+    private static string PebbleColorFor(string status)
+    {
+        return status switch
+        {
+            "done" => "#C4421B",
+            "slipped" => "transparent",
+            "dropped" => "#666470",
+            _ => "#EEEDF3",
+        };
+    }
+
     private static string FamilyColor(Family family)
     {
         return family switch
@@ -200,21 +293,12 @@ public partial class TodayView : UserControl
             return d.ToString("dddd, MMMM d, yyyy");
         return date;
     }
-}
 
-/// <summary>
-/// A colour world for a day state (matches macOS CadenceWorld).
-/// </summary>
-public sealed class ColorWorld
-{
-    public string Name { get; }
-    public string Bg { get; }
-    public string Ink { get; }
-
-    public ColorWorld(string name, string bg, string ink)
-    {
-        Name = name;
-        Bg = bg;
-        Ink = ink;
-    }
+    // --- Action handlers ---
+    private void BackToTodayButton_Click(object sender, RoutedEventArgs e) { /* navigation handled by WindowRoot */ }
+    private void ReopenDayButton_Click(object sender, RoutedEventArgs e) { /* navigation handled by WindowRoot */ }
+    private void SeeEverythingButton_Click(object sender, RoutedEventArgs e) { /* navigate to Log view */ }
+    private void PlanYourDayButton_Click(object sender, RoutedEventArgs e) { /* open plan sheet */ }
+    private void WrapUpButton_Click(object sender, RoutedEventArgs e) { /* seal day */ }
+    private void NotWorkingButton_Click(object sender, RoutedEventArgs e) { /* day off menu */ }
 }
