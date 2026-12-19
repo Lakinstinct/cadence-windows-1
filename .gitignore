@@ -30,6 +30,9 @@ Cadence-Windows-data/
 *-wal
 *-shm
 spool/
+# source under src/ is code, not spool data
+!src/Cadence.Core/Spool/
+!src/Cadence.Core/Spool/**
 jobs/
 inbox/
 exports/

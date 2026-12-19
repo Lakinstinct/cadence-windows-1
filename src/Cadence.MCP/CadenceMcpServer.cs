@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Cadence.Core.Store;
 
 namespace Cadence.MCP;
 
@@ -45,7 +46,7 @@ public sealed class CadenceMcpServer : IDisposable
 
         try
         {
-            var result = req.Method switch
+            JsonElement? result = req.Method switch
             {
                 "initialize" => HandleInitialize(req),
                 "initialized" => null, // notification, no response
@@ -105,7 +106,7 @@ public sealed class CadenceMcpServer : IDisposable
 
     private JsonElement HandleToolsList()
     {
-        var tools = new[]
+        dynamic[] tools =
         {
             new
             {
