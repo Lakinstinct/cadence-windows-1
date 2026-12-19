@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Cadence.Core.Store;
+using StoreDb = Cadence.Core.Store.Store;
 
 namespace Cadence.MCP;
 
@@ -9,14 +10,14 @@ namespace Cadence.MCP;
 /// </summary>
 public sealed class CadenceMcpServer : IDisposable
 {
-    private readonly Store _store;
+    private readonly StoreDb _store;
     private bool _disposed;
     private string? _clientName;
     private string? _clientVersion;
 
     public CadenceMcpServer(string dbPath)
     {
-        _store = new Store(dbPath);
+        _store = new StoreDb(dbPath);
     }
 
     public void Run()
@@ -41,12 +42,12 @@ public sealed class CadenceMcpServer : IDisposable
             return JsonRpc.SerializeResponse(new JsonRpc.Response
             {
                 Id = string.Empty,
-                Error = new JsonRpc.RpcError { Code = JsonRpc.ParseError, Message = "Parse error" },
+                Error = new JsonRpc.RpcError { Code = McpErrors.ParseError, Message = "Parse error" },
             });
 
         try
         {
-            JsonElement? result = req.Method switch
+            var result = req.Method switch
             {
                 "initialize" => HandleInitialize(req),
                 "initialized" => null, // notification, no response
@@ -56,7 +57,7 @@ public sealed class CadenceMcpServer : IDisposable
                 "resources/read" => HandleResourcesRead(req),
                 "prompts/list" => HandlePromptsList(),
                 "prompts/get" => HandlePromptsGet(req),
-                _ => throw new McpException(JsonRpc.MethodNotFound, $"Method not found: {req.Method}"),
+                _ => throw new McpException(McpErrors.MethodNotFound, $"Method not found: {req.Method}"),
             };
 
             if (result == null)
@@ -77,7 +78,7 @@ public sealed class CadenceMcpServer : IDisposable
             return JsonRpc.SerializeResponse(new JsonRpc.Response
             {
                 Id = req.Id,
-                Error = new JsonRpc.RpcError { Code = JsonRpc.InternalError, Message = ex.Message },
+                Error = new JsonRpc.RpcError { Code = McpErrors.InternalError, Message = ex.Message },
             });
         }
     }
@@ -106,7 +107,7 @@ public sealed class CadenceMcpServer : IDisposable
 
     private JsonElement HandleToolsList()
     {
-        dynamic[] tools =
+        var tools = new[]
         {
             new
             {

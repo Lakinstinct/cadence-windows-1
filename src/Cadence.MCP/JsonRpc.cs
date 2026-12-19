@@ -31,10 +31,6 @@ public static class JsonRpc
         public object? Data { get; set; }
     }
 
-    public const int ParseError = McpErrors.ParseError;
-    public const int MethodNotFound = McpErrors.MethodNotFound;
-    public const int InternalError = McpErrors.InternalError;
-
     public static string SerializeResponse(Response resp) =>
         JsonSerializer.Serialize(resp, new JsonSerializerOptions { WriteIndented = false });
 

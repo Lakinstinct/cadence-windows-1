@@ -2,8 +2,7 @@ using System;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Cadence.Core.Witness
-{
+namespace Cadence.Core.Witness;
 
 /// <summary>
 /// Witness codes: 16-character codes from the ledger head for stand-up verification.
@@ -38,72 +37,4 @@ public static class Witness
             return false;
         return Generate(headHash) == code;
     }
-}
-
-/// <summary>
-/// Support helpers: process running for collectors, local date, day boundary, timestamp.
-/// Matches macOS Cadence Support.ProcessRunner, Time.LocalDate, Time.DayBoundary, Time.Timestamp.
-/// </summary>
-}
-namespace Cadence.Core.Support
-{
-
-public static class ProcessRunner
-{
-    public static (int ExitCode, string StdOut, string StdErr) Run(string fileName, string arguments, TimeSpan? timeout = null)
-    {
-        using var process = new System.Diagnostics.Process
-        {
-            StartInfo = new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = fileName,
-                Arguments = arguments,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            }
-        };
-
-        process.Start();
-        if (timeout.HasValue)
-            process.WaitForExit((int)timeout.Value.TotalMilliseconds);
-        else
-            process.WaitForExit();
-
-        var stdout = process.StandardOutput.ReadToEnd();
-        var stderr = process.StandardError.ReadToEnd();
-
-        return (process.ExitCode, stdout, stderr);
-    }
-}
-}
-namespace Cadence.Core.Time
-{
-
-public static class LocalDate
-{
-    public static string Today(TimeZoneInfo? tz = null)
-    {
-        var now = tz != null ? TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, tz) : DateTimeOffset.UtcNow;
-        return now.ToString("yyyy-MM-dd");
-    }
-}
-
-public static class DayBoundary
-{
-    public static (DateTimeOffset Start, DateTimeOffset End) ForDay(string day, TimeZoneInfo? tz = null)
-    {
-        var date = DateTime.Parse(day);
-        var start = new DateTimeOffset(date.Year, date.Month, date.Day, 0, 0, 0, TimeSpan.Zero);
-        var end = start.AddDays(1).AddTicks(-1);
-        return (start, end);
-    }
-}
-
-public static class Timestamp
-{
-    public static string NowIso() => DateTimeOffset.UtcNow.ToString("o");
-    public static long NowUnixSeconds() => new DateTimeOffset(DateTime.UtcNow).ToUnixTimeSeconds();
-}
 }

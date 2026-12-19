@@ -3,9 +3,8 @@ using System.CommandLine;
 using System.Text.Json;
 using Cadence.Core;
 using Cadence.Core.Collectors;
-using Cadence.Core.Collectors.GitHub;
-using Cadence.Core.Collectors.Transcripts;
 using Cadence.Core.Store;
+using StoreDb = Cadence.Core.Store.Store;
 using Cadence.MCP;
 
 namespace Cadence.Cli;
@@ -23,7 +22,7 @@ public static class Phase2Commands
         summaryCmd.SetHandler((string? day, bool json) =>
         {
             var d = day ?? Cadence.Core.Time.LocalDate.Today();
-            var store = new Store(System.IO.Path.Combine(
+            var store = new StoreDb(System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Cadence", "cadence.db"));
             var events = store.ReadLedger(d);
@@ -83,7 +82,7 @@ public static class Phase2Commands
             var dbPath = System.IO.Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Cadence", "cadence.db");
-            var store = new Store(dbPath);
+            var store = new StoreDb(dbPath);
 
             var collectors = new List<ICollector>
             {
