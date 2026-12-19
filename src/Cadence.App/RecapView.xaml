@@ -7,68 +7,126 @@
              d:DesignWidth="1100" d:DesignHeight="700"
              Background="{StaticResource Background}"
              FontFamily="{StaticResource SystemFont}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="24">
-        <StackPanel>
-            <!-- Header -->
-            <StackPanel Margin="0,0,0,16">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="0,0,0,16">
+            <StackPanel>
                 <TextBlock Text="Recap" FontSize="11" FontWeight="SemiBold"
                            Foreground="{StaticResource TextSecondary}" />
                 <TextBlock Text="Your work, told back to you." FontSize="20" FontWeight="Bold"
                            Foreground="{StaticResource TextPrimary}" Margin="0,4,0,0" />
             </StackPanel>
+        </Border>
 
-            <!-- Recap cards -->
-            <ItemsControl x:Name="RecapCards">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Background="{Binding WorldBg}" CornerRadius="12" Padding="20"
-                                Margin="0,0,0,16">
-                            <StackPanel>
-                                <TextBlock Text="{Binding Kicker}" FontSize="11" FontWeight="SemiBold"
-                                           Foreground="{Binding WorldInk}" Margin="0,0,0,4" />
-                                <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold"
-                                           Foreground="{Binding WorldInk}" />
-                                <TextBlock Text="{Binding PlanPercent}" FontSize="34" FontWeight="Bold"
-                                           Foreground="{Binding WorldInk}" Margin="0,8,0,0" />
-                                <TextBlock Text="{Binding Note}" FontSize="13"
-                                           Foreground="{Binding WorldInk}" Opacity="0.8"
-                                           TextWrapping="Wrap" Margin="0,12,0,0" />
-                                <Button Content="Open recap" FontSize="12" FontWeight="SemiBold"
-                                        Foreground="{Binding WorldInk}" Background="Transparent"
-                                        BorderThickness="0" Padding="0" Margin="0,16,0,0"
-                                        Cursor="Hand" HorizontalAlignment="Left" />
-                            </StackPanel>
+        <!-- Content -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+
+                <!-- Recap cards -->
+                <ItemsControl x:Name="RecapCards">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{Binding WorldBg}" CornerRadius="12" Padding="20"
+                                    Margin="0,0,16,16" MinWidth="300" MaxWidth="340">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Kicker}" FontSize="11" FontWeight="SemiBold"
+                                               Foreground="{Binding WorldInk}" Margin="0,0,0,4" />
+                                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold"
+                                               Foreground="{Binding WorldInk}" />
+                                    <TextBlock Text="{Binding PlanPercent}" FontSize="34" FontWeight="Bold"
+                                               Foreground="{Binding WorldInk}" Margin="0,8,0,0" />
+                                    <TextBlock Text="{Binding Note}" FontSize="13"
+                                               Foreground="{Binding WorldInk}" Opacity="0.8"
+                                               TextWrapping="Wrap" Margin="0,12,0,0" />
+                                    <Button Content="Open recap" FontSize="12" FontWeight="SemiBold"
+                                            Foreground="{Binding WorldInk}" Background="Transparent"
+                                            BorderThickness="0" Padding="0" Margin="0,16,0,0"
+                                            Cursor="Hand" HorizontalAlignment="Left"
+                                            Click="OpenRecap_Click" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- One-on-one card (plum world, with date picker) -->
+                <Border x:Name="OneOnOneCard" Background="#4B2A66" CornerRadius="12" Padding="20"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Since your last 1:1" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="#FFFFFF" Margin="0,0,0,4" />
+                        <Border Background="{StaticResource Border}" CornerRadius="6" Padding="8,4">
+                            <TextBox x:Name="OneOnOneDate" FontSize="13" Foreground="#FFFFFF"
+                                     Background="Transparent" BorderThickness="0"
+                                     Tag="Date of your last 1:1" />
                         </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                        <TextBlock x:Name="OneOnOneNote" FontSize="13" Foreground="#FFFFFF" Opacity="0.8"
+                                   TextWrapping="Wrap" Margin="0,12,0,0" />
+                        <Button Content="Open recap" FontSize="12" FontWeight="SemiBold"
+                                Foreground="#FFFFFF" Background="Transparent"
+                                BorderThickness="0" Padding="0" Margin="0,16,0,0"
+                                Cursor="Hand" HorizontalAlignment="Left" Click="OpenRecap_Click" />
+                    </StackPanel>
+                </Border>
 
-            <!-- Earlier recaps -->
-            <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="16"
-                    Margin="0,0,0,16">
+                <!-- Earlier recaps -->
+                <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="16"
+                        Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Earlier" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
+                        <ItemsControl x:Name="EarlierRecaps">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="Transparent" Padding="12" CornerRadius="8" Margin="0,0,0,4">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="13"
+                                                       Foreground="{StaticResource TextPrimary}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Span}" FontSize="11"
+                                                       Foreground="{StaticResource TextTertiary}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- StoryView overlay (opens when a recap is selected) -->
+        <Border x:Name="StoryOverlay" Background="#00000080" Visibility="Collapsed"
+                Panel.ZIndex="100">
+            <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="24"
+                    Width="600" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="Earlier" FontSize="11" FontWeight="SemiBold"
+                    <TextBlock Text="Recap story" FontSize="11" FontWeight="SemiBold"
                                Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
-                    <ItemsControl x:Name="EarlierRecaps">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="Transparent" Padding="12" CornerRadius="8" Margin="0,0,0,4">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="13"
-                                                   Foreground="{StaticResource TextPrimary}" />
-                                        <TextBlock Grid.Column="1" Text="{Binding Span}" FontSize="11"
-                                                   Foreground="{StaticResource TextTertiary}" />
-                                    </Grid>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <TextBlock x:Name="StoryTitle" FontSize="20" FontWeight="Bold"
+                               Foreground="{StaticResource TextPrimary}" />
+                    <TextBlock x:Name="StoryBody" FontSize="14" Foreground="{StaticResource TextPrimary}"
+                               TextWrapping="Wrap" Margin="0,12,0,0" />
+                    <Button Content="Close" FontSize="12" FontWeight="SemiBold"
+                            Foreground="{StaticResource AccentColor}" Background="Transparent"
+                            BorderThickness="0" Padding="0" Margin="0,16,0,0"
+                            Cursor="Hand" HorizontalAlignment="Left" Click="CloseStory_Click" />
                 </StackPanel>
             </Border>
-        </StackPanel>
-    </ScrollViewer>
+        </Border>
+    </Grid>
 </UserControl>
