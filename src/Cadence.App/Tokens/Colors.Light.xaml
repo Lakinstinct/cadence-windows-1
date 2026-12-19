@@ -1,0 +1,67 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Cadence color tokens — LIGHT theme (matches macOS CadenceColor.swift, light values) -->
+    <!-- Source: Tokens/CadenceColor.swift — light then dark; this dictionary uses light -->
+
+    <!-- Backgrounds -->
+    <SolidColorBrush x:Key="ColorCanvas" Color="#F2F1F7" />
+    <SolidColorBrush x:Key="ColorCard" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ColorTrack" Color="#EEEDF3" />
+    <SolidColorBrush x:Key="ColorPanel" Color="#F4F4F6DE" />
+
+    <!-- Text -->
+    <SolidColorBrush x:Key="ColorInk" Color="#121116" />
+    <SolidColorBrush x:Key="ColorInk2" Color="#5B5965" />
+    <SolidColorBrush x:Key="ColorInk3" Color="#666470" />
+
+    <!-- Rules -->
+    <SolidColorBrush x:Key="ColorLine" Color="#0000000F" />
+
+    <!-- Brand -->
+    <SolidColorBrush x:Key="ColorBrand" Color="#C4421B" />
+    <SolidColorBrush x:Key="ColorOnBrand" Color="#FFFFFF" />
+
+    <!-- Focus -->
+    <SolidColorBrush x:Key="ColorFocus" Color="#2E6BFF" />
+
+    <!-- Semantic -->
+    <SolidColorBrush x:Key="ColorGood" Color="#0A6F47" />
+    <SolidColorBrush x:Key="ColorWarn" Color="#A93206" />
+
+    <!-- Family colours -->
+    <SolidColorBrush x:Key="ColorFamilyDelivery" Color="#22C98A" />
+    <SolidColorBrush x:Key="ColorFamilyReview" Color="#5B93FF" />
+    <SolidColorBrush x:Key="ColorFamilyInitiative" Color="#FF8438" />
+    <SolidColorBrush x:Key="ColorFamilyOwnership" Color="#FFBE16" />
+    <SolidColorBrush x:Key="ColorFamilyLeadership" Color="#FF5FA2" />
+    <SolidColorBrush x:Key="ColorFamilyAI" Color="#8A66FF" />
+    <SolidColorBrush x:Key="ColorFamilyPresence" Color="#121116" />
+
+    <!-- Colour worlds (hero backgrounds) — light theme -->
+    <SolidColorBrush x:Key="ColorWorldLilac" Color="#D9CCFF" />
+    <SolidColorBrush x:Key="ColorWorldButter" Color="#FFD95A" />
+    <SolidColorBrush x:Key="ColorWorldCoral" Color="#FF9A6B" />
+    <SolidColorBrush x:Key="ColorWorldSage" Color="#BFE3CF" />
+    <SolidColorBrush x:Key="ColorWorldMint" Color="#7FDDB1" />
+    <SolidColorBrush x:Key="ColorWorldRose" Color="#FFB3A8" />
+    <SolidColorBrush x:Key="ColorWorldForest" Color="#0F3F3A" />
+    <SolidColorBrush x:Key="ColorWorldPlum" Color="#4B2A66" />
+    <SolidColorBrush x:Key="ColorWorldTeal" Color="#0F5F6B" />
+    <SolidColorBrush x:Key="ColorWorldSky" Color="#A9D3F5" />
+    <SolidColorBrush x:Key="ColorWorldStone" Color="#D6D7DE" />
+    <SolidColorBrush x:Key="ColorWorldInk" Color="#26262E" />
+
+    <!-- Colour world inks (text on world) -->
+    <SolidColorBrush x:Key="ColorWorldLilacInk" Color="#1A1033" />
+    <SolidColorBrush x:Key="ColorWorldButterInk" Color="#1E1600" />
+    <SolidColorBrush x:Key="ColorWorldCoralInk" Color="#25100A" />
+    <SolidColorBrush x:Key="ColorWorldSageInk" Color="#0B2418" />
+    <SolidColorBrush x:Key="ColorWorldMintInk" Color="#04241A" />
+    <SolidColorBrush x:Key="ColorWorldRoseInk" Color="#2A0D08" />
+    <SolidColorBrush x:Key="ColorWorldForestInk" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ColorWorldPlumInk" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ColorWorldTealInk" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ColorWorldSkyInk" Color="#06202F" />
+    <SolidColorBrush x:Key="ColorWorldStoneInk" Color="#16171C" />
+    <SolidColorBrush x:Key="ColorWorldInkInk" Color="#FFFFFF" />
+</ResourceDictionary>

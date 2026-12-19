@@ -1,0 +1,87 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Cadence type tokens (matches macOS CadenceType.swift) -->
+    <!-- Source: Tokens/CadenceType.swift -->
+
+    <!-- Font families -->
+    <FontFamily x:Key="TypeFamilySystem">Segoe UI</FontFamily>
+    <FontFamily x:Key="TypeFamilyMono">Geist Mono</FontFamily>
+
+    <!-- Type styles: each matches a CadenceType token (face, size, weight, tracking) -->
+    <!-- numeralLarge: sfRounded, 58, weight 900 -->
+    <Style x:Key="TypeNumeralLarge" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="58" />
+        <Setter Property="FontWeight" Value="Black" />
+    </Style>
+
+    <!-- numeral: sfRounded, 44, weight 800 -->
+    <Style x:Key="TypeNumeral" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="44" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+    </Style>
+
+    <!-- numeralUnit: sfRounded, 22, weight 800 -->
+    <Style x:Key="TypeNumeralUnit" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+    </Style>
+
+    <!-- answer: sfRounded, 38, weight 900 -->
+    <Style x:Key="TypeAnswer" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="38" />
+        <Setter Property="FontWeight" Value="Black" />
+    </Style>
+
+    <!-- section: sfRounded, 28, weight 900 -->
+    <Style x:Key="TypeSection" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="28" />
+        <Setter Property="FontWeight" Value="Black" />
+    </Style>
+
+    <!-- claim: sfRounded, 22, weight 800 -->
+    <Style x:Key="TypeClaim" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+    </Style>
+
+    <!-- sentence: sfPro, 15, weight 500 -->
+    <Style x:Key="TypeSentence" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <!-- body: sfPro, 14, weight 400 -->
+    <Style x:Key="TypeBody" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+
+    <!-- comparison: sfPro, 12, weight 400 -->
+    <Style x:Key="TypeComparison" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+    </Style>
+
+    <!-- label: sfPro, 11, weight 600, tracking 0.05 -->
+    <Style x:Key="TypeLabel" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilySystem}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- figure: geistMono, 12, weight 500 -->
+    <Style x:Key="TypeFigure" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource TypeFamilyMono}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+</ResourceDictionary>

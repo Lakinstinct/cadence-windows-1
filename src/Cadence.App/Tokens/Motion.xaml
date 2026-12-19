@@ -1,0 +1,33 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Cadence motion tokens (matches macOS CadenceMotion.swift) -->
+    <!-- Source: Tokens/CadenceMotion.swift -->
+
+    <!-- Ease curve: CubicBezier(0.22, 0.61, 0.36, 1) -->
+    <sys:Double x:Key="MotionEaseX1">0.22</sys:Double>
+    <sys:Double x:Key="MotionEaseY1">0.61</sys:Double>
+    <sys:Double x:Key="MotionEaseX2">0.36</sys:Double>
+    <sys:Double x:Key="MotionEaseY2">1</sys:Double>
+
+    <!-- Durations (seconds) -->
+    <sys:Double x:Key="MotionPressDuration">0.12</sys:Double>
+    <sys:Double x:Key="MotionOpenDuration">0.18</sys:Double>
+    <sys:Double x:Key="MotionWorldDuration">0.45</sys:Double>
+    <sys:Double x:Key="MotionTickDuration">0.22</sys:Double>
+    <sys:Double x:Key="MotionEntryDuration">0.42</sys:Double>
+    <sys:Double x:Key="MotionSweepDuration">1.4</sys:Double>
+    <sys:Double x:Key="MotionRecapTileDuration">0.36</sys:Double>
+    <sys:Double x:Key="MotionMarkRiseDuration">0.3</sys:Double>
+    <sys:Double x:Key="MotionMarkSealDuration">0.6</sys:Double>
+    <sys:Double x:Key="MotionBreathDuration">1.6</sys:Double>
+    <sys:Double x:Key="MotionBubblesDuration">1.6</sys:Double>
+
+    <!-- Spring parameters -->
+    <sys:Double x:Key="MotionSpringResponse">0.35</sys:Double>
+    <sys:Double x:Key="MotionSpringDamping">0.8</sys:Double>
+
+    <!-- Breath count -->
+    <sys:Int32 x:Key="MotionBreaths">3</sys:Int32>
+    <sys:Int32 x:Key="MotionTempoBeats">8</sys:Int32>
+</ResourceDictionary>

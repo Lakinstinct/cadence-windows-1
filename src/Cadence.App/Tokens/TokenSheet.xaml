@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Cadence token sheet — merges all token dictionaries (matches macOS TokenSheet.swift) -->
+    <!-- Source: Tokens/TokenSheet.swift -->
+
+    <ResourceDictionary.MergedDictionaries>
+        <!-- Colors: dark theme by default; swap to Colors.Light.xaml for light theme -->
+        <ResourceDictionary Source="Colors.xaml" />
+
+        <!-- Shared tokens -->
+        <ResourceDictionary Source="Typography.xaml" />
+        <ResourceDictionary Source="Spacing.xaml" />
+        <ResourceDictionary Source="Motion.xaml" />
+        <ResourceDictionary Source="Marks.xaml" />
+        <ResourceDictionary Source="Symbols.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

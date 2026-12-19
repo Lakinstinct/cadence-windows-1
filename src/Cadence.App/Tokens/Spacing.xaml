@@ -1,0 +1,54 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- Cadence spacing, radius and size tokens (matches macOS CadenceSpace.swift, CadenceRadius.swift, CadenceSize.swift, CadenceStroke.swift) -->
+
+    <!-- Spacing scale (4-point grid) -->
+    <sys:Double x:Key="SpaceS2">2</sys:Double>
+    <sys:Double x:Key="SpaceS4">4</sys:Double>
+    <sys:Double x:Key="SpaceS6">6</sys:Double>
+    <sys:Double x:Key="SpaceS8">8</sys:Double>
+    <sys:Double x:Key="SpaceS12">12</sys:Double>
+    <sys:Double x:Key="SpaceS16">16</sys:Double>
+    <sys:Double x:Key="SpaceS20">20</sys:Double>
+    <sys:Double x:Key="SpaceS24">24</sys:Double>
+    <sys:Double x:Key="SpaceS32">32</sys:Double>
+    <sys:Double x:Key="SpaceS40">40</sys:Double>
+    <sys:Double x:Key="SpaceS48">48</sys:Double>
+
+    <!-- Layout spacing -->
+    <sys:Double x:Key="SpacePanelPadding">16</sys:Double>
+    <sys:Double x:Key="SpaceSheetPadding">24</sys:Double>
+    <sys:Double x:Key="SpaceWindowContent">16</sys:Double>
+
+    <!-- Corner radii -->
+    <sys:Double x:Key="RadiusCard">24</sys:Double>
+    <sys:Double x:Key="RadiusTile">16</sys:Double>
+    <sys:Double x:Key="RadiusControl">12</sys:Double>
+    <sys:Double x:Key="RadiusSmall">8</sys:Double>
+
+    <!-- Component dimensions -->
+    <sys:Double x:Key="SizeControlPrimary">40</sys:Double>
+    <sys:Double x:Key="SizeControlSecondary">32</sys:Double>
+    <sys:Double x:Key="SizeControlToolbar">28</sys:Double>
+    <sys:Double x:Key="SizeChip">24</sys:Double>
+    <sys:Double x:Key="SizeTicket">20</sys:Double>
+    <sys:Double x:Key="SizeTaskRow">40</sys:Double>
+    <sys:Double x:Key="SizeSettingsRow">44</sys:Double>
+    <sys:Double x:Key="SizeFoundRow">36</sys:Double>
+
+    <!-- Card slots -->
+    <sys:Double x:Key="SlotLabel">16</sys:Double>
+    <sys:Double x:Key="SlotSentence">20</sys:Double>
+    <sys:Double x:Key="SlotNumber">48</sys:Double>
+    <sys:Double x:Key="SlotComparison">16</sys:Double>
+
+    <!-- Layout -->
+    <sys:Double x:Key="SizePanelWidth">340</sys:Double>
+    <sys:Double x:Key="SizeSheetWidth">540</sys:Double>
+    <sys:Double x:Key="SizePanelTempo">44</sys:Double>
+    <sys:Double x:Key="SizeCompactWidth">480</sys:Double>
+
+    <!-- Stroke -->
+    <sys:Double x:Key="StrokeHair">1</sys:Double>
+</ResourceDictionary>
