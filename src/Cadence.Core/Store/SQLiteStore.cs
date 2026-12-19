@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS ledger (
     occurred_at INTEGER NOT NULL,
     origin INTEGER NOT NULL,
     kind INTEGER NOT NULL,
+    type TEXT NOT NULL DEFAULT '',
     payload_json TEXT NOT NULL
 );
 
@@ -72,15 +73,15 @@ CREATE INDEX IF NOT EXISTS idx_ledger_occurred_at ON ledger(occurred_at);
     }
 
     public ulong AppendLedgerEvent(string day, ulong prevHash, DateTimeOffset occurredAt,
-        EntryOrigin origin, EntryKind kind, string payloadJson)
+        EntryOrigin origin, EntryKind kind, string type, string payloadJson)
     {
         var eventHash = Cadence.Core.Hashing.Sha256Hasher.HashEvent(
             prevHash, day, occurredAt, origin, kind, payloadJson);
 
         using var cmd = _connection.CreateCommand();
         cmd.CommandText = @"
-INSERT INTO ledger (day, prev_hash, event_hash, occurred_at, origin, kind, payload_json)
-VALUES (@day, @prevHash, @eventHash, @occurredAt, @origin, @kind, @payloadJson);
+INSERT INTO ledger (day, prev_hash, event_hash, occurred_at, origin, kind, type, payload_json)
+VALUES (@day, @prevHash, @eventHash, @occurredAt, @origin, @kind, @type, @payloadJson);
 SELECT last_insert_rowid();";
         cmd.Parameters.AddWithValue("@day", day);
         cmd.Parameters.AddWithValue("@prevHash", (long)prevHash);
@@ -88,6 +89,7 @@ SELECT last_insert_rowid();";
         cmd.Parameters.AddWithValue("@occurredAt", occurredAt.ToUnixTimeSeconds());
         cmd.Parameters.AddWithValue("@origin", (byte)origin);
         cmd.Parameters.AddWithValue("@kind", (byte)kind);
+        cmd.Parameters.AddWithValue("@type", type);
         cmd.Parameters.AddWithValue("@payloadJson", payloadJson);
 
         var id = Convert.ToUInt64(cmd.ExecuteScalar());
@@ -100,12 +102,12 @@ SELECT last_insert_rowid();";
         using var cmd = _connection.CreateCommand();
         if (day is not null)
         {
-            cmd.CommandText = "SELECT id, day, prev_hash, event_hash, occurred_at, origin, kind, payload_json FROM ledger WHERE day = @day ORDER BY id";
+            cmd.CommandText = "SELECT id, day, prev_hash, event_hash, occurred_at, origin, kind, type, payload_json FROM ledger WHERE day = @day ORDER BY id";
             cmd.Parameters.AddWithValue("@day", day);
         }
         else
         {
-            cmd.CommandText = "SELECT id, day, prev_hash, event_hash, occurred_at, origin, kind, payload_json FROM ledger ORDER BY id";
+            cmd.CommandText = "SELECT id, day, prev_hash, event_hash, occurred_at, origin, kind, type, payload_json FROM ledger ORDER BY id";
         }
 
         using var reader = cmd.ExecuteReader();
@@ -120,7 +122,8 @@ SELECT last_insert_rowid();";
                 OccurredAt = DateTimeOffset.FromUnixTimeSeconds(reader.GetInt64(4)),
                 Origin = (EntryOrigin)reader.GetByte(5),
                 Kind = (EntryKind)reader.GetByte(6),
-                PayloadJson = reader.GetString(7),
+                Type = reader.GetString(7),
+                PayloadJson = reader.GetString(8),
             });
         }
         return events;
@@ -196,5 +199,44 @@ SELECT last_insert_rowid();";
         }
 
         return (events, head, problems);
+    }
+
+    /// <summary>
+    /// Query rows with parameters, mapping with a reader function.
+    /// </summary>
+    public List<T> QueryRows<T>(string sql, Func<SqliteDataReader, T> map, params (string Name, object Value)[] parameters)
+    {
+        var results = new List<T>();
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = sql;
+        foreach (var (name, value) in parameters)
+            cmd.Parameters.AddWithValue("@" + name, value ?? DBNull.Value);
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+            results.Add(map(reader));
+        return results;
+    }
+
+    /// <summary>
+    /// Count all events in the ledger.
+    /// </summary>
+    public long EventCount()
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM ledger";
+        var result = cmd.ExecuteScalar();
+        return result == null || result == DBNull.Value ? 0 : Convert.ToInt64(result);
+    }
+
+    /// <summary>
+    /// Check if a day is sealed.
+    /// </summary>
+    public bool IsSealed(string day)
+    {
+        using var cmd = _connection.CreateCommand();
+        cmd.CommandText = "SELECT sealed_at FROM days WHERE date = @day";
+        cmd.Parameters.AddWithValue("@day", day);
+        var result = cmd.ExecuteScalar();
+        return result != null && result != DBNull.Value;
     }
 }

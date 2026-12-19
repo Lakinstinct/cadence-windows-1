@@ -22,22 +22,3 @@ public sealed class PlanTask
     public string ToJson() => JsonSerializer.Serialize(this);
     public static PlanTask FromJson(string json) => JsonSerializer.Deserialize<PlanTask>(json)!;
 }
-
-/// <summary>
-/// A single journal entry in the ledger.
-/// Uses EntryOrigin, EntryKind from Cadence.Core (LedgerEvent.cs).
-/// </summary>
-public sealed class Entry
-{
-    public string Id { get; set; } = Guid.NewGuid().ToString("N")[..12];
-    public string Day { get; set; } = string.Empty;
-    public DateTimeOffset OccurredAt { get; set; }
-    public Cadence.Core.EntryOrigin Origin { get; set; }
-    public Cadence.Core.EntryKind Kind { get; set; }
-    public string Description { get; set; } = string.Empty;
-    public string? Ticket { get; set; }
-    public string? Time { get; set; }
-    public string? Duration { get; set; }
-    public List<string> Tags { get; set; } = new();
-    public string? SourceLink { get; set; } // for collected entries
-}

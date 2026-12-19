@@ -60,6 +60,7 @@ public sealed record LedgerEvent
     public DateTimeOffset OccurredAt { get; init; }
     public EntryOrigin Origin { get; init; }
     public EntryKind Kind { get; init; }
+    public string Type { get; init; } = string.Empty; // day.sealed, plan.add, entry.created, etc.
     public string PayloadJson { get; init; } = string.Empty; // canonical JSON
 }
 

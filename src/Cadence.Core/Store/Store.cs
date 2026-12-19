@@ -185,10 +185,11 @@ public sealed class Store : IDisposable
             OccurredAt = occurredAt,
             Origin = origin,
             Kind = kind,
+            Type = type,
             PayloadJson = payloadJson,
         };
 
-        var id = _store.AppendLedgerEvent(day, prevHash, occurredAt, origin, kind, payloadJson);
+        var id = _store.AppendLedgerEvent(day, prevHash, occurredAt, origin, kind, type, payloadJson);
         return id;
     }
 
@@ -196,6 +197,13 @@ public sealed class Store : IDisposable
         _store.ReadLedger(day);
 
     public ulong GetHeadHash() => _store.GetHeadHash();
+
+    public List<T> QueryRows<T>(string sql, Func<Microsoft.Data.Sqlite.SqliteDataReader, T> map, params (string Name, object Value)[] parameters) =>
+        _store.QueryRows(sql, map, parameters);
+
+    public long EventCount() => _store.EventCount();
+
+    public bool IsSealed(string day) => _store.IsSealed(day);
 
     public StoreChange? DetectChange() => _detector.Detect();
 
