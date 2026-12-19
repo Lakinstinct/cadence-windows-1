@@ -5,69 +5,100 @@
              xmlns:d="http://schemas.openxmlformats.org/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignWidth="1100" d:DesignHeight="700"
-             Background="{StaticResource Background}"
-             FontFamily="{StaticResource SystemFont}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="24">
+             Background="{StaticResource ColorCanvas}"
+             FontFamily="{StaticResource TypeFamilySystem}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="{StaticResource ThicknessS24}">
         <StackPanel>
             <!-- Header -->
-            <StackPanel Margin="0,0,0,16">
-                <TextBlock Text="Insights" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{StaticResource TextSecondary}" />
-                <TextBlock Text="Your patterns, this week to date" FontSize="22" FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimary}" Margin="0,4,0,0" />
-                <Border BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0"
-                        Margin="0,16,0,0" />
+            <StackPanel Margin="{StaticResource ThicknessL0T0R0B16}">
+                <TextBlock Text="Insights"
+                           Style="{StaticResource TypeLabel}"
+                           Foreground="{StaticResource ColorInk2}" />
+                <TextBlock Text="Your patterns, this week to date"
+                           Style="{StaticResource TypeClaim}"
+                           Foreground="{StaticResource ColorInk}"
+                           Margin="{StaticResource ThicknessL0T4R0B0}" />
+                <Border BorderBrush="{StaticResource ColorLine}"
+                        BorderThickness="0,{StaticResource StrokeHair},0,0"
+                        Margin="{StaticResource ThicknessL0T16R0B0}" />
             </StackPanel>
 
             <!-- Range segment -->
-            <Border Padding="2" Background="{StaticResource Surface}" CornerRadius="16" Margin="0,0,0,16">
+            <Border Padding="{StaticResource ThicknessS2}"
+                    Background="{StaticResource ColorCard}"
+                    CornerRadius="{StaticResource RadiusTile}"
+                    Margin="{StaticResource ThicknessL0T0R0B16}">
                 <StackPanel Orientation="Horizontal">
-                    <Button x:Name="RangeWeek" Content="Week" FontSize="13" FontWeight="SemiBold"
-                            Foreground="{StaticResource TextPrimary}" Background="{StaticResource AccentColor}"
-                            BorderThickness="0" Padding="12,6" Cursor="Hand" Click="RangeWeek_Click" />
-                    <Button x:Name="RangeMonth" Content="Month" FontSize="13" FontWeight="SemiBold"
-                            Foreground="{StaticResource TextSecondary}" Background="Transparent"
-                            BorderThickness="0" Padding="12,6" Cursor="Hand" Click="RangeMonth_Click" />
-                    <Button x:Name="RangeCycle" Content="Cycle" FontSize="13" FontWeight="SemiBold"
-                            Foreground="{StaticResource TextSecondary}" Background="Transparent"
-                            BorderThickness="0" Padding="12,6" Cursor="Hand" Click="RangeCycle_Click" />
+                    <Button x:Name="RangeWeek" Content="Week"
+                            Style="{StaticResource TypeInput}"
+                            Foreground="{StaticResource ColorInk}"
+                            Background="{StaticResource ColorAccent}"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL12T6R12B6}"
+                            Cursor="Hand" Click="RangeWeek_Click" />
+                    <Button x:Name="RangeMonth" Content="Month"
+                            Style="{StaticResource TypeInput}"
+                            Foreground="{StaticResource ColorInk2}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL12T6R12B6}"
+                            Cursor="Hand" Click="RangeMonth_Click" />
+                    <Button x:Name="RangeCycle" Content="Cycle"
+                            Style="{StaticResource TypeInput}"
+                            Foreground="{StaticResource ColorInk2}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessL12T6R12B6}"
+                            Cursor="Hand" Click="RangeCycle_Click" />
                 </StackPanel>
             </Border>
 
             <!-- Chapters -->
-            <ItemsControl x:Name="InsightsChapters" Margin="0,0,0,24">
+            <ItemsControl x:Name="InsightsChapters" Margin="{StaticResource ThicknessL0T0R0B24}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="20"
-                                Margin="0,0,0,16">
+                        <Border Background="{StaticResource ColorCard}"
+                                CornerRadius="{StaticResource RadiusControl}"
+                                Padding="{StaticResource ThicknessS20}"
+                                Margin="{StaticResource ThicknessL0T0R0B16}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{Binding Label}" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextSecondary}" Margin="0,0,0,4" />
+                                    <TextBlock Text="{Binding Label}"
+                                               Style="{StaticResource TypeLabel}"
+                                               Foreground="{StaticResource ColorInk2}"
+                                               Margin="{StaticResource ThicknessL0T0R0B4}" />
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Number}" FontSize="34" FontWeight="Bold"
-                                                   Foreground="{StaticResource TextPrimary}" />
-                                        <TextBlock Text="{Binding Unit}" FontSize="16" FontWeight="Bold"
-                                                   Foreground="{StaticResource TextPrimary}"
-                                                   Margin="4,0,0,4" />
+                                        <TextBlock Text="{Binding Number}"
+                                                   Style="{StaticResource TypeNumeral}"
+                                                   Foreground="{StaticResource ColorInk}" />
+                                        <TextBlock Text="{Binding Unit}"
+                                                   Style="{StaticResource TypeInput}"
+                                                   Foreground="{StaticResource ColorInk}"
+                                                   Margin="{StaticResource ThicknessL4T0R4B4}" />
                                     </StackPanel>
-                                    <TextBlock Text="{Binding Claim}" FontSize="15"
-                                               Foreground="{StaticResource TextPrimary}"
-                                               TextWrapping="Wrap" Margin="0,4,0,0" />
-                                    <TextBlock Text="{Binding Comparison}" FontSize="12"
-                                               Foreground="{StaticResource TextSecondary}"
-                                               TextWrapping="Wrap" Margin="0,8,0,0" />
+                                    <TextBlock Text="{Binding Claim}"
+                                               Style="{StaticResource TypeSentence}"
+                                               Foreground="{StaticResource ColorInk}"
+                                               TextWrapping="Wrap"
+                                               Margin="{StaticResource ThicknessL0T4R0B0}" />
+                                    <TextBlock Text="{Binding Comparison}"
+                                               Style="{StaticResource TypeComparison}"
+                                               Foreground="{StaticResource ColorInk2}"
+                                               TextWrapping="Wrap"
+                                               Margin="{StaticResource ThicknessL0T8R0B0}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center"
-                                            Margin="24,0,0,0">
-                                    <TextBlock Text="{Binding Picture}" FontSize="16" FontWeight="Bold"
-                                               Foreground="{StaticResource AccentSecondary}" />
-                                    <TextBlock Text="{Binding PictureSubtitle}" FontSize="11"
-                                               Foreground="{StaticResource TextSecondary}" />
+                                            Margin="{StaticResource ThicknessL24T0R0B0}">
+                                    <TextBlock Text="{Binding Picture}"
+                                               Style="{StaticResource TypeInput}"
+                                               Foreground="{StaticResource ColorFamilyDelivery}" />
+                                    <TextBlock Text="{Binding PictureSubtitle}"
+                                               Style="{StaticResource TypeLabel}"
+                                               Foreground="{StaticResource ColorInk2}" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -76,10 +107,14 @@
             </ItemsControl>
 
             <!-- Empty state -->
-            <TextBlock x:Name="EmptyState" Text="No insights yet. Log some work to see your patterns."
-                       FontSize="13" Foreground="{StaticResource TextSecondary}"
-                       Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
-                       Margin="24" />
+            <TextBlock x:Name="EmptyState"
+                       Text="No insights yet. Log some work to see your patterns."
+                       Style="{StaticResource TypeInput}"
+                       Foreground="{StaticResource ColorInk2}"
+                       Visibility="Collapsed"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       Margin="{StaticResource ThicknessS24}" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

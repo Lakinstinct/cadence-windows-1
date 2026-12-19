@@ -64,6 +64,10 @@
     <Thickness x:Key="ThicknessL0T2R12B0">0,2,12,0</Thickness>
     <Thickness x:Key="ThicknessL0T2R0B0">0,2,0,0</Thickness>
     <Thickness x:Key="ThicknessL0T0R6B0">0,0,6,0</Thickness>
+    <Thickness x:Key="ThicknessL12T6R12B6">12,6,12,6</Thickness>
+    <Thickness x:Key="ThicknessL4T0R4B4">4,0,4,0</Thickness>
+    <Thickness x:Key="ThicknessL0T16R0B0">0,16,0,0</Thickness>
+    <Thickness x:Key="ThicknessL24T0R0B0">24,0,0,0</Thickness>
 
     <!-- Corner radii -->
     <CornerRadius x:Key="RadiusCard">24</CornerRadius>
