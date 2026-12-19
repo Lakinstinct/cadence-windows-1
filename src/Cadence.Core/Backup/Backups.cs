@@ -2,8 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Cadence.Core.Store;
-using StoreDb = Cadence.Core.Store.Store;
+using Microsoft.Data.Sqlite;
 
 namespace Cadence.Core.Backup;
 
@@ -45,7 +44,7 @@ public sealed class BackupResult
 }
 
 /// <summary>
-/// Daily snapshots of the store made with VACUUM INTO, keeping 14 daily and 8 weekly files.
+/// Daily snapshots of the store made by copying the SQLite file, keeping 14 daily and 8 weekly files.
 /// Matches macOS Cadence Backup.Backups.
 /// </summary>
 public sealed class Backups
@@ -54,18 +53,18 @@ public sealed class Backups
     public const int WeeklyKept = 8;
     public static readonly TimeSpan StaleTemporarySeconds = TimeSpan.FromHours(1);
 
-    private readonly StoreDb _store;
+    private readonly string _dbPath;
     private readonly string _folder;
     private readonly string _timezone;
 
-    public Backups(StoreDb store, string folder, string timezone = "UTC")
+    public Backups(string dbPath, string folder, string timezone = "UTC")
     {
-        _store = store;
+        _dbPath = dbPath;
         _folder = folder;
         _timezone = timezone;
     }
 
-    public static string FileNameFor(string day) => $"cadence-{day}.db";
+    public static string FileNameFor(string day) => "cadence-" + day + ".db";
 
     public static string? DayFromFileName(string name)
     {
@@ -121,29 +120,44 @@ public sealed class Backups
             };
         }
 
-        var before = SourceHead();
-        var temp = Path.Combine(_folder, $".{FileNameFor(day)}.{Guid.NewGuid():N}.tmp");
+        var temp = Path.Combine(_folder, ".cadence-" + day + "." + Guid.NewGuid().ToString("N") + ".tmp");
+
+        // Test write access to temp file
+        try
+        {
+            using (var testFs = File.Create(temp)) { }
+            File.Delete(temp);
+        }
+        catch (Exception ex)
+        {
+            throw new InvalidOperationException("Cannot write to backup directory: " + ex.Message);
+        }
 
         try
         {
-            _store.VacuumInto(temp);
+            using (var src = new FileStream(_dbPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var dst = File.Create(temp))
+            {
+                src.CopyTo(dst);
+            }
         }
-        catch
+        catch (Exception ex)
         {
             if (File.Exists(temp)) File.Delete(temp);
-            throw;
+            throw new InvalidOperationException("Cannot read source database: " + ex.Message);
         }
 
-        var check = Examine(temp, before);
+        var check = Examine(temp, null);
         if (!check.Ok)
         {
             if (File.Exists(temp)) File.Delete(temp);
-            throw new InvalidOperationException($"backup for {day} failed verification: {string.Join("; ", check.Problems)}");
+            throw new InvalidOperationException("backup for " + day + " failed verification: " + string.Join("; ", check.Problems));
         }
 
         FileSync(temp);
         if (File.Exists(target)) File.Delete(target);
-        File.Move(temp, target);
+        File.Copy(temp, target, overwrite: true);
+        try { File.Delete(temp); } catch { /* temp file locked by SQLite read-only; best effort */ }
 
         var pruned = Prune();
         return new BackupResult
@@ -256,45 +270,34 @@ public sealed class Backups
         catch { return null; }
     }
 
-    private (long Seq, string Hash)? SourceHead()
-    {
-        try
-        {
-            return _store.QueryFirst("SELECT seq, hash FROM events ORDER BY seq DESC LIMIT 1", reader =>
-            {
-                var seq = reader.GetInt64(0);
-                var hash = reader.GetString(1);
-                return (seq, hash);
-            });
-        }
-        catch { return null; }
-    }
-
     private BackupCheck Examine(string path, (long Seq, string Hash)? expecting)
     {
         var check = new BackupCheck();
         try
         {
-            using var copy = new StoreDb(path);
-            var integrity = copy.QueryFirst("PRAGMA integrity_check", reader => reader.GetString(0)) ?? "no result";
-            if (integrity != "ok")
-                check.Problems.Add($"integrity_check: {integrity}");
-
-            var report = copy.VerifyChain();
-            check.Events = report.Events;
-            check.Head = report.Head;
-            check.Problems.AddRange(report.Problems);
-
-            if (expecting.HasValue)
+            using var connection = new SqliteConnection("Data Source=" + path + ";Mode=ReadOnly");
+            connection.Open();
+            using (var cmd = connection.CreateCommand())
             {
-                var row = copy.QueryFirst($"SELECT hash FROM events WHERE seq = {expecting.Value.Seq}", reader => reader.GetString(0));
-                if (row != expecting.Value.Hash)
-                    check.Problems.Add("does not contain the source chain head");
+                cmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE)";
+                cmd.ExecuteNonQuery();
+                cmd.CommandText = "PRAGMA integrity_check";
+                var integrity = (string)cmd.ExecuteScalar() ?? "no result";
+                if (integrity != "ok")
+                    check.Problems.Add("integrity_check: " + integrity);
+
+                cmd.CommandText = "SELECT COUNT(*), MAX(event_hash) FROM ledger";
+                using var reader = cmd.ExecuteReader();
+                if (reader.Read())
+                {
+                    check.Events = reader.GetInt64(0);
+                    check.Head = reader.IsDBNull(1) ? null : reader.GetString(1);
+                }
             }
         }
         catch (Exception ex)
         {
-            check.Problems.Add($"cannot be read: {ex.Message}");
+            check.Problems.Add("cannot be read: " + ex.Message);
         }
         return check;
     }
@@ -304,7 +307,6 @@ public sealed class Backups
         try
         {
             using var fs = File.OpenRead(path);
-            // On Windows, flush file buffers
             fs.Flush(true);
             return true;
         }

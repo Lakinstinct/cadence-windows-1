@@ -191,7 +191,7 @@ public static class Phase2Commands
 
         // --- backup run ---
         var backupCmd = new Command("backup", "Backup commands");
-        var backupRunCmd = new Command("run", "Run today's backup (VACUUM INTO snapshot)");
+        var backupRunCmd = new Command("run", "Run today's backup (copy snapshot)");
         backupRunCmd.SetHandler(() =>
         {
             var dbPath = System.IO.Path.Combine(
@@ -199,8 +199,7 @@ public static class Phase2Commands
                 "Cadence", "cadence.db");
             var dir = System.IO.Path.GetDirectoryName(dbPath);
             var backupDir = System.IO.Path.Combine(dir ?? string.Empty, "backups");
-            using var store = new StoreDb(dbPath);
-            var backups = new Cadence.Core.Backup.Backups(store, backupDir, TimeZoneInfo.Local.Id);
+            var backups = new Cadence.Core.Backup.Backups(dbPath, backupDir, TimeZoneInfo.Local.Id);
             try
             {
                 var result = backups.RunIfDue();
@@ -213,7 +212,7 @@ public static class Phase2Commands
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine($"Backup failed: {ex.Message}");
+                Console.Error.WriteLine("Backup failed: " + ex.ToString());
                 Environment.ExitCode = 1;
             }
         });
