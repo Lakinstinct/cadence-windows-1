@@ -17,6 +17,18 @@ public sealed class GitHubCollector : ICollector
     {
         var entries = new List<ProposedEntry>();
 
+        // Check that gh is installed and signed in before running any query.
+        if (!IsGhReady(out var notReady))
+            return new CollectorResult
+            {
+                Collector = "github",
+                Day = day,
+                Entries = entries,
+                Success = true,
+                Skipped = true,
+                SkipReason = notReady,
+            };
+
         // Run `gh pr list` for the day
         var (exitCode, stdout, stderr) = Cadence.Core.Support.ProcessRunner.Run(
             "gh", $"pr list --search 'updated:{day}' --json number,title,url,state,mergedAt,author --limit 100");
@@ -74,6 +86,26 @@ public sealed class GitHubCollector : ICollector
             Success = true,
             RawOutput = stdout,
         };
+    }
+
+    private static bool IsGhReady(out string reason)
+    {
+        reason = "run gh auth login or set GH_TOKEN";
+
+        if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GH_TOKEN")) ||
+            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GITHUB_TOKEN")))
+            return true;
+
+        try
+        {
+            var (exitCode, _, _) = Cadence.Core.Support.ProcessRunner.Run("gh", "auth status", TimeSpan.FromSeconds(20));
+            return exitCode == 0;
+        }
+        catch
+        {
+            // gh is not installed
+            return false;
+        }
     }
 }
 

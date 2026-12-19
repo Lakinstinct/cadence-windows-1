@@ -194,7 +194,8 @@ public sealed class CadenceMcpServer : IDisposable
             day, occurredAt,
             new Cadence.Core.Store.Actor { Id = "mcp-client", Type = "agent", Name = _clientName },
             "activity.log",
-            JsonSerializer.Serialize(payload));
+            JsonSerializer.Serialize(payload),
+            Cadence.Core.EntryKind.Activity);
 
         return $"Logged: {candidate.Description}{(candidate.Ticket != null ? $" [{candidate.Ticket}]" : "")} (event {eventId})";
     }
@@ -216,7 +217,8 @@ public sealed class CadenceMcpServer : IDisposable
             day, occurredAt,
             new Cadence.Core.Store.Actor { Id = "mcp-client", Type = "agent", Name = _clientName },
             "plan.add",
-            JsonSerializer.Serialize(payload));
+            JsonSerializer.Serialize(payload),
+            Cadence.Core.EntryKind.PlanTask);
 
         return $"Plan added for {day}: {task} (event {eventId})";
     }

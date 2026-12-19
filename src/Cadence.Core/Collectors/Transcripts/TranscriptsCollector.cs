@@ -27,6 +27,7 @@ public sealed class TranscriptsCollector : ICollector
                 Day = day,
                 Entries = entries,
                 Success = true,
+                Note = $"searched {projectsDir}",
             };
 
         int sessionCount = 0;
@@ -80,6 +81,7 @@ public sealed class TranscriptsCollector : ICollector
             Day = day,
             Entries = entries,
             Success = true,
+            Note = entries.Count == 0 ? $"searched {projectsDir}" : null,
         };
     }
 }

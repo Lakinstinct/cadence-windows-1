@@ -70,7 +70,8 @@ public sealed class DayMechanics
         var payloadJson = JsonSerializer.Serialize(payload);
 
         var eventId = _store.AppendEvent(
-            day, sealedAt, actor ?? new Actor { Id = "system", Type = "system" }, "day.seal", payloadJson);
+            day, sealedAt, actor ?? new Actor { Id = "system", Type = "system" }, "day.seal", payloadJson,
+            EntryKind.DaySealed);
 
         result.Success = true;
         result.EventId = eventId;
@@ -105,7 +106,8 @@ public sealed class DayMechanics
         var payloadJson = JsonSerializer.Serialize(payload);
 
         var eventId = _store.AppendEvent(
-            day, occurredAt, actor ?? new Actor { Id = "system", Type = "system" }, "task.slip", payloadJson);
+            day, occurredAt, actor ?? new Actor { Id = "system", Type = "system" }, "task.slip", payloadJson,
+            EntryKind.TaskSlipped);
 
         result.Success = true;
         result.EventId = eventId;
@@ -140,7 +142,8 @@ public sealed class DayMechanics
         var payloadJson = JsonSerializer.Serialize(payload);
 
         var eventId = _store.AppendEvent(
-            day, occurredAt, actor ?? new Actor { Id = "system", Type = "system" }, "task.drop", payloadJson);
+            day, occurredAt, actor ?? new Actor { Id = "system", Type = "system" }, "task.drop", payloadJson,
+            EntryKind.TaskDropped);
 
         result.Success = true;
         result.EventId = eventId;

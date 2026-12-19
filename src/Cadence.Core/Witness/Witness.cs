@@ -10,20 +10,29 @@ namespace Cadence.Core.Witness;
 /// </summary>
 public static class Witness
 {
-    private static readonly char[] Alphabet =
-        "23456789ABCDEFGHJKLMNPQRSTUVWXYZ".ToCharArray(); // no ambiguous chars
+    // Crockford base32: 0-9 and A-Z without I, L, O and U.
+    private const string Alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
     /// <summary>
     /// Generate a 16-character witness code from a head hash.
     /// </summary>
     public static string Generate(ulong headHash)
     {
-        var bytes = BitConverter.GetBytes(headHash);
+        // Spread the 8 hash bytes over 16 symbols so no position repeats another.
+        var digest = SHA256.HashData(BitConverter.GetBytes(headHash));
         var sb = new StringBuilder(16);
+        var bit = 0;
         for (int i = 0; i < 16; i++)
         {
-            var index = bytes[i % bytes.Length] % Alphabet.Length;
-            sb.Append(Alphabet[index]);
+            var value = 0;
+            for (int b = 0; b < 5; b++)
+            {
+                var byteIndex = bit >> 3;
+                var bitIndex = 7 - (bit & 7);
+                value = (value << 1) | ((digest[byteIndex] >> bitIndex) & 1);
+                bit++;
+            }
+            sb.Append(Alphabet[value]);
         }
         return sb.ToString();
     }
