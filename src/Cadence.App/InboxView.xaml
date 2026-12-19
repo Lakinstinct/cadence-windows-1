@@ -5,21 +5,24 @@
              xmlns:d="http://schemas.openxmlformats.org/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignWidth="1100" d:DesignHeight="700"
-             Background="{StaticResource Background}"
-             FontFamily="{StaticResource SystemFont}">
-    <Grid Margin="24">
+             Background="{StaticResource ColorCanvas}"
+             FontFamily="{StaticResource TypeFamilySystem}">
+    <Grid Margin="{StaticResource ThicknessS24}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Padding="0,0,0,16">
+        <Border Grid.Row="0" Padding="{StaticResource ThicknessL0T0R0B16}">
             <StackPanel>
-                <TextBlock Text="Inbox" FontSize="22" FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimary}" />
-                <TextBlock Text="Proposed entries waiting for your accept or dismiss" FontSize="13"
-                           Foreground="{StaticResource TextSecondary}" Margin="0,4,0,0" />
+                <TextBlock Text="Inbox"
+                           Style="{StaticResource TypeClaim}"
+                           Foreground="{StaticResource ColorInk}" />
+                <TextBlock Text="Proposed entries waiting for your accept or dismiss"
+                           Style="{StaticResource TypeInput}"
+                           Foreground="{StaticResource ColorInk2}"
+                           Margin="{StaticResource ThicknessL0T4R0B0}" />
             </StackPanel>
         </Border>
 
@@ -28,8 +31,10 @@
             <ItemsControl x:Name="InboxItems">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="18"
-                                Margin="0,0,0,12">
+                        <Border Background="{StaticResource ColorCard}"
+                                CornerRadius="{StaticResource RadiusControl}"
+                                Padding="{StaticResource ThicknessS18}"
+                                Margin="{StaticResource ThicknessL0T0R0B12}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -37,29 +42,46 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Ellipse Grid.Column="0" Width="10" Height="10"
-                                         Fill="{Binding FamilyColor}" Margin="0,2,12,0" VerticalAlignment="Center" />
+                                <Ellipse Grid.Column="0" Width="{StaticResource SizePebble}" Height="{StaticResource SizePebble}"
+                                         Fill="{Binding FamilyColor}"
+                                         Margin="{StaticResource ThicknessL0T2R12B0}"
+                                         VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1">
-                                    <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold"
-                                               Foreground="{StaticResource TextPrimary}" />
-                                    <TextBlock Text="{Binding Line}" FontSize="11"
-                                               Foreground="{StaticResource TextTertiary}" Margin="0,2,0,0" />
+                                    <TextBlock Text="{Binding Title}"
+                                               Style="{StaticResource TypeInput}"
+                                               Foreground="{StaticResource ColorInk}" />
+                                    <TextBlock Text="{Binding Line}"
+                                               Style="{StaticResource TypeComparison}"
+                                               Foreground="{StaticResource ColorInk3}"
+                                               Margin="{StaticResource ThicknessL0T2R0B0}" />
                                 </StackPanel>
                                 <TextBlock Grid.Column="2" Text="{Binding Origin}"
-                                           FontFamily="{StaticResource MonoFont}" FontSize="10"
-                                           Foreground="{StaticResource TextTertiary}" Margin="0,0,8,0" />
+                                           Style="{StaticResource TypeFigure}"
+                                           Foreground="{StaticResource ColorInk3}"
+                                           Margin="{StaticResource ThicknessL0T0R8B0}" />
                                 <StackPanel Grid.Column="3" Orientation="Horizontal">
-                                    <Button x:Name="EditButton" Content="Edit" FontSize="11"
-                                            Foreground="{StaticResource AccentColor}"
-                                            Background="Transparent" BorderThickness="0" Padding="8,4"
-                                            Margin="0,0,6,0" Cursor="Hand" Click="Edit_Click" />
-                                    <Button x:Name="DismissButton" Content="Dismiss" FontSize="11"
-                                            Foreground="{StaticResource TextSecondary}"
-                                            Background="Transparent" BorderThickness="0" Padding="8,4"
-                                            Margin="0,0,6,0" Cursor="Hand" Click="Dismiss_Click" />
-                                    <Button x:Name="AcceptButton" Content="Accept" FontSize="11"
-                                            FontWeight="SemiBold" Foreground="{StaticResource AccentSecondary}"
-                                            Background="Transparent" BorderThickness="0" Padding="8,4"
+                                    <Button x:Name="EditButton" Content="Edit"
+                                            Style="{StaticResource TypeComparison}"
+                                            Foreground="{StaticResource ColorAccent}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Padding="{StaticResource ThicknessL8T4R8B4}"
+                                            Margin="{StaticResource ThicknessL0T0R6B0}"
+                                            Cursor="Hand" Click="Edit_Click" />
+                                    <Button x:Name="DismissButton" Content="Dismiss"
+                                            Style="{StaticResource TypeComparison}"
+                                            Foreground="{StaticResource ColorInk2}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Padding="{StaticResource ThicknessL8T4R8B4}"
+                                            Margin="{StaticResource ThicknessL0T0R6B0}"
+                                            Cursor="Hand" Click="Dismiss_Click" />
+                                    <Button x:Name="AcceptButton" Content="Accept"
+                                            Style="{StaticResource TypeComparison}"
+                                            Foreground="{StaticResource ColorFamilyDelivery}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Padding="{StaticResource ThicknessL8T4R8B4}"
                                             Cursor="Hand" Click="Accept_Click" />
                                 </StackPanel>
                             </Grid>
@@ -70,15 +92,24 @@
         </ScrollViewer>
 
         <!-- Empty state -->
-        <TextBlock x:Name="EmptyInbox" Text="Your inbox is empty. Proposed entries will appear here."
-                   FontSize="13" Foreground="{StaticResource TextSecondary}"
-                   Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center"
-                   Margin="24" />
+        <TextBlock x:Name="EmptyInbox"
+                   Text="Your inbox is empty. Proposed entries will appear here."
+                   Style="{StaticResource TypeInput}"
+                   Foreground="{StaticResource ColorInk2}"
+                   Visibility="Collapsed"
+                   VerticalAlignment="Center"
+                   HorizontalAlignment="Center"
+                   Margin="{StaticResource ThicknessS24}" />
 
         <!-- Accept all -->
-        <Button x:Name="AcceptAllButton" Content="Accept all" FontSize="12" FontWeight="SemiBold"
-                Foreground="{StaticResource AccentColor}" Background="Transparent" BorderThickness="0"
-                Padding="0" Margin="0,16,0,0" Cursor="Hand" Click="AcceptAll_Click"
+        <Button x:Name="AcceptAllButton" Content="Accept all"
+                Style="{StaticResource TypeComparison}"
+                Foreground="{StaticResource ColorAccent}"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="{StaticResource ThicknessS0}"
+                Margin="{StaticResource ThicknessL0T16R0B0}"
+                Cursor="Hand" Click="AcceptAll_Click"
                 HorizontalAlignment="Left" Visibility="Collapsed" />
     </Grid>
 </UserControl>
