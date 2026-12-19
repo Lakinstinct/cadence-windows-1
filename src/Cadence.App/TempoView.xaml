@@ -1,0 +1,26 @@
+<UserControl x:Class="Cadence.App.TempoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.openxmlformats.org/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignWidth="44" d:DesignHeight="44"
+             Background="{StaticResource ColorCanvas}"
+             FontFamily="{StaticResource TypeFamilySystem}">
+    <Viewbox>
+        <Grid Width="{StaticResource SizeMark}" Height="{StaticResource SizeMark}">
+            <!-- Water level indicator -->
+            <Ellipse x:Name="WaterEllipse"
+                     Width="{StaticResource SizeMark}" Height="{StaticResource SizeMark}"
+                     Fill="{StaticResource ColorAccent}"
+                     Opacity="0.6" />
+            <!-- Pose badge -->
+            <TextBlock x:Name="PoseBadge"
+                       Text="●"
+                       Style="{StaticResource TypeNumeralUnit}"
+                       Foreground="{StaticResource ColorInk}"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center" />
+        </Grid>
+    </Viewbox>
+</UserControl>
