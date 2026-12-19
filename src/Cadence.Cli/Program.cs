@@ -17,6 +17,8 @@ public class Program
             Description = "Exact CLI behavior preserved from macOS Cadence. Add --json to any command for JSON output."
         };
 
+        Phase1Commands.Add(rootCommand);
+
         // Global --json option
         var jsonOption = new Option<bool>("--json", "Print JSON output instead of text");
         rootCommand.AddGlobalOption(jsonOption);
