@@ -24,11 +24,10 @@ public static class ProcessRunner
         };
 
         process.Start();
-        bool exited;
         if (timeout.HasValue)
-            exited = process.WaitForExit((int)timeout.Value.TotalMilliseconds);
+            process.WaitForExit((int)timeout.Value.TotalMilliseconds);
         else
-            exited = process.WaitForExit();
+            process.WaitForExit();
 
         var stdout = process.StandardOutput.ReadToEnd();
         var stderr = process.StandardError.ReadToEnd();
