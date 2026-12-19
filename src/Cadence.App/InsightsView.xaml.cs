@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows.Controls;
+using UserControl = System.Windows.Controls.UserControl;
 using System.Windows.Media;
 using System.Windows.Media;
 using Cadence.Core;

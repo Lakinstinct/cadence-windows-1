@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using UserControl = System.Windows.Controls.UserControl;
+using MessageBox = System.Windows.MessageBox;
 using Cadence.Core.Proof;
 using Cadence.Core.Store;
 using StoreDb = Cadence.Core.Store.Store;

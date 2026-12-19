@@ -1,5 +1,6 @@
 using System;
 using System.Windows;
+using MessageBox = System.Windows.MessageBox;
 using Cadence.Core;
 using Cadence.Core.Time;
 

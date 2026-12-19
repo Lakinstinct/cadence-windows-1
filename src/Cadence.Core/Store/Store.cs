@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cadence.Core;
 using Cadence.Core.Config;
+using ConfigClass = Cadence.Core.Config.Config;
 
 namespace Cadence.Core.Store;
 
@@ -149,7 +150,7 @@ public sealed class Store : IDisposable
     /// Loaded configuration (ticket pattern, reminders, collectors, etc.).
     /// Matches macOS Cadence Config.
     /// </summary>
-    public Config Config { get; }
+    public ConfigClass Config { get; private set; }
 
     /// <summary>
     /// Reload config from disk.

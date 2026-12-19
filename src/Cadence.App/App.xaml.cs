@@ -4,6 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows;
+using Application = System.Windows.Application;
 using Cadence.Core;
 using Cadence.Core.Store;
 using Cadence.Core.Time;

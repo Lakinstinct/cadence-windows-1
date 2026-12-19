@@ -116,53 +116,67 @@ public sealed class Config
             ["profile"] = new Dictionary<string, object> { ["timezone"] = c.Timezone },
             ["workdays"] = c.Workdays,
             ["dayBoundary"] = c.DayBoundary,
-            ["reminders"] = c.Reminders.ConvertAll(r => (object)new Dictionary<string, object>
-            {
-                ["kind"] = r.Kind,
-                r.At is not null ? ["at"] = r.At : null,
-                r.After is not null ? ["after"] = r.After : null,
-            }.RemoveNull()),
-            ["tickets"] = new Dictionary<string, object>
-            {
-                ["pattern"] = c.Tickets.Pattern,
-                ["titleWindow"] = c.Tickets.TitleWindow,
-                ["selfInitiated"] = c.Tickets.SelfInitiated,
-                c.Tickets.LinkTemplate is not null ? ["linkTemplate"] = c.Tickets.LinkTemplate : null,
-            }.RemoveNull(),
-            ["sounds"] = c.Sounds,
-            ["claudeCode"] = new Dictionary<string, object>
-            {
-                ["injectPlanAtSessionStart"] = c.ClaudeCodeInjectPlan,
-                ["projectsDir"] = c.ClaudeCodeProjectsDir,
-            },
-            ["privacy"] = new Dictionary<string, object>
-            {
-                ["notificationTitles"] = c.PrivacyNotificationTitles,
-                ["exportSpans"] = c.PrivacyExportSpans,
-                ["projectAliases"] = c.PrivacyProjectAliases,
-            },
-            ["collectors"] = c.Collectors.ToDictionary(
-                col => col.Name,
-                col => (object)new Dictionary<string, object>
-                {
-                    ["enabled"] = col.Enabled,
-                    col.Builtin is not null ? ["builtin"] = col.Builtin : null,
-                    col.Command is not null ? ["command"] = col.Command : null,
-                    col.Env.Count > 0 ? ["env"] = col.Env : null,
-                    col.Gh is not null ? ["gh"] = col.Gh : null,
-                    col.Map is not null ? ["map"] = col.Map : null,
-                    col.Every is not null ? ["every"] = col.Every : null,
-                    col.At.Count > 0 ? ["at"] = col.At : null,
-                }.RemoveNull()),
-            ["hosts"] = c.Hosts,
-            ["ai"] = new Dictionary<string, object> { ["markers"] = c.AIMarkers },
-            ["genai"] = new Dictionary<string, object>
-            {
-                ["priority"] = c.GenAI.Priority,
-                ["standupLine"] = c.GenAI.StandupLine,
-            },
-            ["signals"] = c.Signals,
-        }.RemoveNull();
+        };
+
+        var reminders = new List<object>();
+        foreach (var r in c.Reminders)
+        {
+            var rd = new Dictionary<string, object> { ["kind"] = r.Kind };
+            if (r.At is not null) rd["at"] = r.At;
+            if (r.After is not null) rd["after"] = r.After;
+            reminders.Add(rd);
+        }
+        dict["reminders"] = reminders;
+
+        var tickets = new Dictionary<string, object>
+        {
+            ["pattern"] = c.Tickets.Pattern,
+            ["titleWindow"] = c.Tickets.TitleWindow,
+            ["selfInitiated"] = c.Tickets.SelfInitiated,
+        };
+        if (c.Tickets.LinkTemplate is not null) tickets["linkTemplate"] = c.Tickets.LinkTemplate;
+        dict["tickets"] = tickets;
+
+        dict["sounds"] = c.Sounds;
+
+        dict["claudeCode"] = new Dictionary<string, object>
+        {
+            ["injectPlanAtSessionStart"] = c.ClaudeCodeInjectPlan,
+            ["projectsDir"] = c.ClaudeCodeProjectsDir,
+        };
+
+        dict["privacy"] = new Dictionary<string, object>
+        {
+            ["notificationTitles"] = c.PrivacyNotificationTitles,
+            ["exportSpans"] = c.PrivacyExportSpans,
+            ["projectAliases"] = c.PrivacyProjectAliases,
+        };
+
+        var collectors = new Dictionary<string, object>();
+        foreach (var col in c.Collectors)
+        {
+            var cd = new Dictionary<string, object> { ["enabled"] = col.Enabled };
+            if (col.Builtin is not null) cd["builtin"] = col.Builtin;
+            if (col.Command is not null) cd["command"] = col.Command;
+            if (col.Env.Count > 0) cd["env"] = col.Env;
+            if (col.Gh is not null) cd["gh"] = col.Gh;
+            if (col.Map is not null) cd["map"] = col.Map;
+            if (col.Every is not null) cd["every"] = col.Every;
+            if (col.At.Count > 0) cd["at"] = col.At;
+            collectors[col.Name] = cd;
+        }
+        dict["collectors"] = collectors;
+
+        dict["hosts"] = c.Hosts;
+        dict["ai"] = new Dictionary<string, object> { ["markers"] = c.AIMarkers };
+
+        dict["genai"] = new Dictionary<string, object>
+        {
+            ["priority"] = c.GenAI.Priority,
+            ["standupLine"] = c.GenAI.StandupLine,
+        };
+
+        dict["signals"] = c.Signals;
 
         return JsonSerializer.Serialize(dict, new JsonSerializerOptions { WriteIndented = true });
     }
@@ -319,11 +333,11 @@ public static class ConfigStore
         {
             var info = new FileInfo(configPath);
             var owned = true; // Windows: owner check not meaningful without ACL lookup
-            var mode = 0o600; // assume restricted
-            var safe = owned && (mode & 0o077) == 0;
+            var mode = 384; // 0o600
+            var safe = owned && (mode & 63) == 0; // 0o077
             var problems = new List<string>();
             if (!owned) problems.Add($"{configPath} is owned by another user");
-            if ((mode & 0o077) != 0) problems.Add($"{configPath} is mode {mode:O}; run chmod 600 {configPath}");
+            if ((mode & 63) != 0) problems.Add($"{configPath} is mode {mode:O}; run chmod 600 {configPath}");
             return new ConfigFileCheck(true, owned, mode, safe, problems.Count > 0 ? string.Join(". ", problems) : null);
         }
         catch

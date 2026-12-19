@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Controls;
+using UserControl = System.Windows.Controls.UserControl;
 using System.Windows.Media;
 using Cadence.Core;
 using Cadence.Core.Store;
