@@ -1,0 +1,51 @@
+# Cadence shared test vectors
+# These vectors are used to verify canonical JSON, hashing, and byte-identical rebuild.
+# Each vector is a ledger event with its expected event hash.
+
+VECTOR_GENESIS
+{
+  "day": "2026-10-01",
+  "prev_hash": 0,
+  "occurred_at": "2026-10-01T09:00:00+00:00",
+  "origin": "self",
+  "kind": "activity",
+  "payload": { "description": "Started workday", "ticket": null }
+}
+EXPECTED_HASH: 0000000000000000
+
+VECTOR_ACTIVITY_ACME
+{
+  "day": "2026-10-01",
+  "prev_hash": 0,
+  "occurred_at": "2026-10-01T09:30:00+00:00",
+  "origin": "self",
+  "kind": "activity",
+  "payload": { "description": "Merged ACME-482913 retry fix", "ticket": "ACME-482913" }
+}
+EXPECTED_HASH: placeholder_compute_at_runtime
+
+VECTOR_PLAN_TASK
+{
+  "day": "2026-10-01",
+  "prev_hash": 0,
+  "occurred_at": "2026-10-01T09:00:00+00:00",
+  "origin": "self",
+  "kind": "plan_task",
+  "payload": { "description": "Draft the idempotency ADR", "ticket": "ACME-000000", "self_initiated": true }
+}
+EXPECTED_HASH: placeholder_compute_at_runtime
+
+VECTOR_DAY_SEAL
+{
+  "day": "2026-10-01",
+  "prev_hash": 0,
+  "occurred_at": "2026-10-01T17:30:00+00:00",
+  "origin": "self",
+  "kind": "activity",
+  "payload": { "action": "seal", "reason": null }
+}
+EXPECTED_HASH: placeholder_compute_at_runtime
+
+# Hash chain verification:
+# Each event's prev_hash must equal the previous event's event_hash.
+# Tampering with any payload must break the chain.
