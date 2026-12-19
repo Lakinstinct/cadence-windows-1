@@ -47,6 +47,14 @@
     <Thickness x:Key="ThicknessL24T16R24B24">24,16,24,24</Thickness>
     <Thickness x:Key="ThicknessL0T4R8B0">0,4,8,0</Thickness>
     <Thickness x:Key="ThicknessS0">0</Thickness>
+    <Thickness x:Key="ThicknessL16T16R16B12">16,16,16,12</Thickness>
+    <Thickness x:Key="ThicknessL10T8R10B8">10,8,10,8</Thickness>
+    <Thickness x:Key="ThicknessL10T0R0B0">10,0,0,0</Thickness>
+    <Thickness x:Key="ThicknessL16T12R16B12">16,12,16,12</Thickness>
+    <Thickness x:Key="ThicknessL6T4R6B4">6,4,6,4</Thickness>
+    <Thickness x:Key="ThicknessL0T10R0B0">0,10,0,0</Thickness>
+    <Thickness x:Key="ThicknessL0T0R16B0">0,0,16,0</Thickness>
+    <Thickness x:Key="ThicknessL1T0R0B0">1,0,0,0</Thickness>
 
     <!-- Corner radii -->
     <CornerRadius x:Key="RadiusCard">24</CornerRadius>
@@ -67,6 +75,7 @@
     <sys:Double x:Key="SizeFoundRow">36</sys:Double>
     <sys:Double x:Key="SizeDot">8</sys:Double>
     <sys:Double x:Key="SizePebble">10</sys:Double>
+    <sys:Double x:Key="SizeMark">28</sys:Double>
 
     <!-- Card slots -->
     <sys:Double x:Key="SlotLabel">16</sys:Double>
@@ -79,6 +88,8 @@
     <sys:Double x:Key="SizeSheetWidth">540</sys:Double>
     <sys:Double x:Key="SizePanelTempo">44</sys:Double>
     <sys:Double x:Key="SizeCompactWidth">480</sys:Double>
+    <sys:Double x:Key="SizeWindowPanelWidth">360</sys:Double>
+    <sys:Double x:Key="SizeWindowPanelHeight">520</sys:Double>
 
     <!-- Stroke -->
     <sys:Double x:Key="StrokeHair">1</sys:Double>

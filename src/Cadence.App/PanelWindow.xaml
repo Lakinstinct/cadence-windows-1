@@ -2,8 +2,8 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Cadence"
-        Width="360"
-        Height="520"
+        Width="{StaticResource SizeWindowPanelWidth}"
+        Height="{StaticResource SizeWindowPanelHeight}"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -11,10 +11,10 @@
         Topmost="True"
         ResizeMode="NoResize"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
-    <Border Background="{StaticResource PanelBackground}"
-            BorderBrush="{StaticResource PanelBorder}"
-            BorderThickness="1"
-            CornerRadius="12">
+    <Border Background="{StaticResource ColorCard}"
+            BorderBrush="{StaticResource ColorLine}"
+            BorderThickness="{StaticResource StrokeHair}"
+            CornerRadius="{StaticResource RadiusControl}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -23,7 +23,7 @@
             </Grid.RowDefinitions>
 
             <!-- Header: the "one circle" mark + day -->
-            <Border Grid.Row="0" Padding="16,16,16,12">
+            <Border Grid.Row="0" Padding="{StaticResource ThicknessL16T16R16B12}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -32,52 +32,47 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Day mark circle -->
-                    <Ellipse Grid.Column="0" Width="28" Height="28"
-                             Fill="{StaticResource MarkColor}"
-                             Margin="0,0,12,0" />
+                    <Ellipse Grid.Column="0" Width="{StaticResource SizeMark}" Height="{StaticResource SizeMark}"
+                             Fill="{StaticResource ColorAccent}"
+                             Margin="{StaticResource ThicknessL0T0R12B0}" />
 
                     <TextBlock Grid.Column="1"
                                Text="{Binding Day, StringFormat='ddd, MMM d'}"
-                               Foreground="{StaticResource TextPrimary}"
-                               FontFamily="{StaticResource SystemFont}"
-                               FontSize="14"
-                               FontWeight="SemiBold"
+                               Style="{StaticResource TypeBody}"
+                               Foreground="{StaticResource ColorInk}"
                                VerticalAlignment="Center" />
 
                     <Button Grid.Column="2"
                             Content="✕"
-                            Foreground="{StaticResource TextSecondary}"
-                            FontFamily="{StaticResource SystemFont}"
-                            FontSize="14"
+                            Style="{StaticResource TypeBody}"
+                            Foreground="{StaticResource ColorInk2}"
                             Background="Transparent"
                             BorderThickness="0"
-                            Padding="6,4"
+                            Padding="{StaticResource ThicknessL6T4R6B4}"
                             Click="CloseButton_Click" />
                 </Grid>
             </Border>
 
             <!-- Divider -->
-            <Border Grid.Row="1" BorderBrush="{StaticResource PanelBorder}"
-                    BorderThickness="0,1,0,0" />
+            <Border Grid.Row="1" BorderBrush="{StaticResource ColorLine}"
+                    BorderThickness="0,{StaticResource StrokeHair},0,0" />
 
             <!-- Content: today's plan first, then entries -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
-                          Margin="16,12">
+                          Margin="{StaticResource ThicknessL16T12R16B12}">
                 <StackPanel>
                     <TextBlock Text="TODAY'S PLAN"
-                               Foreground="{StaticResource TextSecondary}"
-                               FontFamily="{StaticResource SystemFont}"
-                               FontSize="11"
-                               FontWeight="SemiBold"
-                               Margin="0,0,0,8" />
+                               Style="{StaticResource TypeLabel}"
+                               Foreground="{StaticResource ColorInk2}"
+                               Margin="{StaticResource ThicknessL0T0R0B8}" />
 
                     <ItemsControl x:Name="PlanItemsList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#2C2C2E"
-                                        CornerRadius="8"
-                                        Padding="10,8"
-                                        Margin="0,0,0,6">
+                                <Border Background="{StaticResource ColorCard}"
+                                        CornerRadius="{StaticResource RadiusSmall}"
+                                        Padding="{StaticResource ThicknessL10T8R10B8}"
+                                        Margin="{StaticResource ThicknessL0T0R0B6}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -87,24 +82,22 @@
 
                                         <CheckBox Grid.Column="0"
                                                   IsChecked="{Binding Done}"
-                                                  Foreground="{StaticResource TextPrimary}"
-                                                  FontFamily="{StaticResource SystemFont}"
-                                                  FontSize="13" />
+                                                  Style="{StaticResource TypeBody}"
+                                                  Foreground="{StaticResource ColorInk}"
+                                                  Margin="{StaticResource ThicknessL0T0R8B0}" />
 
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding Description}"
-                                                   Foreground="{StaticResource TextPrimary}"
-                                                   FontFamily="{StaticResource SystemFont}"
-                                                   FontSize="13"
-                                                   Margin="10,0,0,0"
+                                                   Style="{StaticResource TypeBody}"
+                                                   Foreground="{StaticResource ColorInk}"
+                                                   Margin="{StaticResource ThicknessL10T0R0B0}"
                                                    VerticalAlignment="Center"
                                                    TextWrapping="Wrap" />
 
                                         <TextBlock Grid.Column="2"
                                                    Text="{Binding Ticket}"
-                                                   Foreground="{StaticResource AccentColor}"
-                                                   FontFamily="{StaticResource MonoFont}"
-                                                   FontSize="11"
+                                                   Style="{StaticResource TypeFigure}"
+                                                   Foreground="{StaticResource ColorAccent}"
                                                    VerticalAlignment="Center" />
                                     </Grid>
                                 </Border>
@@ -113,19 +106,17 @@
                     </ItemsControl>
 
                     <TextBlock Text="ENTRIES"
-                       Foreground="{StaticResource TextSecondary}"
-                       FontFamily="{StaticResource SystemFont}"
-                       FontSize="11"
-                       FontWeight="SemiBold"
-                       Margin="0,16,0,8" />
+                               Style="{StaticResource TypeLabel}"
+                               Foreground="{StaticResource ColorInk2}"
+                               Margin="{StaticResource ThicknessL0T16R0B8}" />
 
                     <ItemsControl x:Name="EntryItemsList">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#2C2C2E"
-                                        CornerRadius="8"
-                                        Padding="10,8"
-                                        Margin="0,0,0,6">
+                                <Border Background="{StaticResource ColorCard}"
+                                        CornerRadius="{StaticResource RadiusSmall}"
+                                        Padding="{StaticResource ThicknessL10T8R10B8}"
+                                        Margin="{StaticResource ThicknessL0T0R0B6}">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -134,17 +125,15 @@
 
                                         <TextBlock Grid.Column="0"
                                                    Text="{Binding Time}"
-                                                   Foreground="{StaticResource TextSecondary}"
-                                                   FontFamily="{StaticResource MonoFont}"
-                                                   FontSize="11"
+                                                   Style="{StaticResource TypeFigure}"
+                                                   Foreground="{StaticResource ColorInk3}"
                                                    VerticalAlignment="Center" />
 
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding Description}"
-                                                   Foreground="{StaticResource TextPrimary}"
-                                                   FontFamily="{StaticResource SystemFont}"
-                                                   FontSize="13"
-                                                   Margin="10,0,0,0"
+                                                   Style="{StaticResource TypeBody}"
+                                                   Foreground="{StaticResource ColorInk}"
+                                                   Margin="{StaticResource ThicknessL10T0R0B0}"
                                                    VerticalAlignment="Center"
                                                    TextWrapping="Wrap" />
                                     </Grid>
@@ -156,9 +145,9 @@
             </ScrollViewer>
 
             <!-- Footer: capture input + actions -->
-            <Border Grid.Row="2" BorderBrush="{StaticResource PanelBorder}"
-                    BorderThickness="0,1,0,0"
-                    Padding="16,12">
+            <Border Grid.Row="2" BorderBrush="{StaticResource ColorLine}"
+                    BorderThickness="0,{StaticResource StrokeHair},0,0"
+                    Padding="{StaticResource ThicknessL16T12R16B12}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -168,51 +157,74 @@
 
                     <TextBox x:Name="CaptureInput"
                              Grid.Row="0"
-                             Foreground="{StaticResource TextPrimary}"
-                             Background="#2C2C2E"
-                             BorderBrush="{StaticResource PanelBorder}"
-                             BorderThickness="1"
-                             Padding="10,8"
-                             FontFamily="{StaticResource SystemFont}"
-                             FontSize="13"
+                             Foreground="{StaticResource ColorInk}"
+                             Background="{StaticResource ColorCard}"
+                             BorderBrush="{StaticResource ColorLine}"
+                             BorderThickness="{StaticResource StrokeHair}"
+                             Padding="{StaticResource ThicknessL10T8R10B8}"
+                             FontFamily="{StaticResource TypeFamilySystem}"
                              KeyDown="CaptureInput_KeyDown" />
 
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="{StaticResource ThicknessL0T10R0B0}">
                         <Button Content="Plan" Click="PlanButton_Click"
-                                Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                Margin="0,0,8,0" FontFamily="{StaticResource SystemFont}" FontSize="12" />
+                                Style="{StaticResource TypeComparison}"
+                                Foreground="{StaticResource ColorInk}"
+                                Background="Transparent" BorderThickness="0" Padding="{StaticResource ThicknessS0}"
+                                Margin="{StaticResource ThicknessL0T0R8B0}" />
                         <Button Content="Seal Day" Click="SealButton_Click"
-                                Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                Margin="0,0,8,0" FontFamily="{StaticResource SystemFont}" FontSize="12" />
+                                Style="{StaticResource TypeComparison}"
+                                Foreground="{StaticResource ColorInk}"
+                                Background="Transparent" BorderThickness="0" Padding="{StaticResource ThicknessS0}"
+                                Margin="{StaticResource ThicknessL0T0R8B0}" />
                         <Button Content="Stand-up" Click="StandupButton_Click"
-                                Style="{StaticResource {x:Static ToolBar.ButtonStyleKey}}"
-                                FontFamily="{StaticResource SystemFont}" FontSize="12" />
-                        <TextBlock Text="Ctrl+Shift+C to log from anywhere" FontSize="11"
-                                   Foreground="{StaticResource TextTertiary}" VerticalAlignment="Center"
-                                   Margin="16,0,0,0" />
+                                Style="{StaticResource TypeComparison}"
+                                Foreground="{StaticResource ColorInk}"
+                                Background="Transparent" BorderThickness="0" Padding="{StaticResource ThicknessS0}" />
+                        <TextBlock Text="Ctrl+Shift+C to log from anywhere"
+                                   Style="{StaticResource TypeComparison}"
+                                   Foreground="{StaticResource ColorInk3}"
+                                   VerticalAlignment="Center"
+                                   Margin="{StaticResource ThicknessL16T0R0B0}" />
                     </StackPanel>
 
                     <!-- Footer: Open Cadence, Insights, Recap, Day off -->
-                    <Border Grid.Row="2" BorderBrush="{StaticResource PanelBorder}"
-                            BorderThickness="1,0,0,0" Padding="10,8" Margin="0,10,0,0">
+                    <Border Grid.Row="2" BorderBrush="{StaticResource ColorLine}"
+                            BorderThickness="{StaticResource ThicknessL1T0R0B0}"
+                            Padding="{StaticResource ThicknessL10T8R10B8}"
+                            Margin="{StaticResource ThicknessL0T10R0B0}">
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="Open Cadence" FontSize="12" FontWeight="SemiBold"
-                                    Foreground="{StaticResource AccentColor}" Background="Transparent"
-                                    BorderThickness="0" Padding="0" Margin="0,0,16,0" Cursor="Hand"
+                            <Button Content="Open Cadence"
+                                    Style="{StaticResource TypeLabel}"
+                                    Foreground="{StaticResource ColorAccent}"
+                                    Background="Transparent"
+                                    BorderThickness="0" Padding="{StaticResource ThicknessS0}"
+                                    Margin="{StaticResource ThicknessL0T0R16B0}" Cursor="Hand"
                                     Click="OpenCadence_Click" />
-                            <Button Content="Insights" FontSize="12"
-                                    Foreground="{StaticResource TextSecondary}" Background="Transparent"
-                                    BorderThickness="0" Padding="0" Margin="0,0,16,0" Cursor="Hand"
+                            <Button Content="Insights"
+                                    Style="{StaticResource TypeComparison}"
+                                    Foreground="{StaticResource ColorInk2}"
+                                    Background="Transparent"
+                                    BorderThickness="0" Padding="{StaticResource ThicknessS0}"
+                                    Margin="{StaticResource ThicknessL0T0R16B0}" Cursor="Hand"
                                     Click="OpenInsights_Click" />
-                            <Button Content="Recap" FontSize="12"
-                                    Foreground="{StaticResource TextSecondary}" Background="Transparent"
-                                    BorderThickness="0" Padding="0" Margin="0,0,16,0" Cursor="Hand"
+                            <Button Content="Recap"
+                                    Style="{StaticResource TypeComparison}"
+                                    Foreground="{StaticResource ColorInk2}"
+                                    Background="Transparent"
+                                    BorderThickness="0" Padding="{StaticResource ThicknessS0}"
+                                    Margin="{StaticResource ThicknessL0T0R16B0}" Cursor="Hand"
                                     Click="OpenRecap_Click" />
-                            <TextBlock Text="|" FontSize="12" Foreground="{StaticResource TextTertiary}"
-                                       VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <Button Content="Day off" FontSize="12"
-                                    Foreground="{StaticResource TextSecondary}" Background="Transparent"
-                                    BorderThickness="0" Padding="0" Cursor="Hand" Click="DayOff_Click" />
+                            <TextBlock Text="|"
+                                       Style="{StaticResource TypeComparison}"
+                                       Foreground="{StaticResource ColorInk3}"
+                                       VerticalAlignment="Center"
+                                       Margin="{StaticResource ThicknessL0T0R8B0}" />
+                            <Button Content="Day off"
+                                    Style="{StaticResource TypeComparison}"
+                                    Foreground="{StaticResource ColorInk2}"
+                                    Background="Transparent"
+                                    BorderThickness="0" Padding="{StaticResource ThicknessS0}"
+                                    Cursor="Hand" Click="DayOff_Click" />
                         </StackPanel>
                     </Border>
                 </Grid>
