@@ -64,4 +64,7 @@
     <SolidColorBrush x:Key="ColorWorldSkyInk" Color="#06202F" />
     <SolidColorBrush x:Key="ColorWorldStoneInk" Color="#16171C" />
     <SolidColorBrush x:Key="ColorWorldInkInk" Color="#FFFFFF" />
+
+    <!-- Overlay -->
+    <SolidColorBrush x:Key="ColorOverlay" Color="#00000080" />
 </ResourceDictionary>

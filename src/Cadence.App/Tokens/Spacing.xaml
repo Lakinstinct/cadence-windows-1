@@ -106,6 +106,10 @@
     <sys:Double x:Key="SizeCompactWidth">480</sys:Double>
     <sys:Double x:Key="SizeWindowPanelWidth">360</sys:Double>
     <sys:Double x:Key="SizeWindowPanelHeight">520</sys:Double>
+    <sys:Double x:Key="SizeStoryWidth">600</sys:Double>
+    <sys:Double x:Key="SizeStoryHeight">400</sys:Double>
+    <sys:Double x:Key="SizeRecapCardMinWidth">300</sys:Double>
+    <sys:Double x:Key="SizeRecapCardMaxWidth">340</sys:Double>
 
     <!-- Stroke -->
     <sys:Double x:Key="StrokeHair">1</sys:Double>

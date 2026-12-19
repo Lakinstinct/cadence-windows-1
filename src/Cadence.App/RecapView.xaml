@@ -5,21 +5,24 @@
              xmlns:d="http://schemas.openxmlformats.org/expression/blend/2008"
              mc:Ignorable="d"
              d:DesignWidth="1100" d:DesignHeight="700"
-             Background="{StaticResource Background}"
-             FontFamily="{StaticResource SystemFont}">
-    <Grid Margin="24">
+             Background="{StaticResource ColorCanvas}"
+             FontFamily="{StaticResource TypeFamilySystem}">
+    <Grid Margin="{StaticResource ThicknessS24}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Padding="0,0,0,16">
+        <Border Grid.Row="0" Padding="{StaticResource ThicknessL0T0R0B16}">
             <StackPanel>
-                <TextBlock Text="Recap" FontSize="11" FontWeight="SemiBold"
-                           Foreground="{StaticResource TextSecondary}" />
-                <TextBlock Text="Your work, told back to you." FontSize="20" FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimary}" Margin="0,4,0,0" />
+                <TextBlock Text="Recap"
+                           Style="{StaticResource TypeLabel}"
+                           Foreground="{StaticResource ColorInk2}" />
+                <TextBlock Text="Your work, told back to you."
+                           Style="{StaticResource TypeClaim}"
+                           Foreground="{StaticResource ColorInk}"
+                           Margin="{StaticResource ThicknessL0T4R0B0}" />
             </StackPanel>
         </Border>
 
@@ -36,21 +39,37 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{Binding WorldBg}" CornerRadius="12" Padding="20"
-                                    Margin="0,0,16,16" MinWidth="300" MaxWidth="340">
+                            <Border Background="{Binding WorldBg}"
+                                    CornerRadius="{StaticResource RadiusControl}"
+                                    Padding="{StaticResource ThicknessS20}"
+                                    Margin="{StaticResource ThicknessL0T0R16B16}"
+                                    MinWidth="{StaticResource SizeRecapCardMinWidth}"
+                                    MaxWidth="{StaticResource SizeRecapCardMaxWidth}">
                                 <StackPanel>
-                                    <TextBlock Text="{Binding Kicker}" FontSize="11" FontWeight="SemiBold"
-                                               Foreground="{Binding WorldInk}" Margin="0,0,0,4" />
-                                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold"
+                                    <TextBlock Text="{Binding Kicker}"
+                                               Style="{StaticResource TypeLabel}"
+                                               Foreground="{Binding WorldInk}"
+                                               Margin="{StaticResource ThicknessL0T0R0B4}" />
+                                    <TextBlock Text="{Binding Title}"
+                                               Style="{StaticResource TypeSentence}"
                                                Foreground="{Binding WorldInk}" />
-                                    <TextBlock Text="{Binding PlanPercent}" FontSize="34" FontWeight="Bold"
-                                               Foreground="{Binding WorldInk}" Margin="0,8,0,0" />
-                                    <TextBlock Text="{Binding Note}" FontSize="13"
-                                               Foreground="{Binding WorldInk}" Opacity="0.8"
-                                               TextWrapping="Wrap" Margin="0,12,0,0" />
-                                    <Button Content="Open recap" FontSize="12" FontWeight="SemiBold"
-                                            Foreground="{Binding WorldInk}" Background="Transparent"
-                                            BorderThickness="0" Padding="0" Margin="0,16,0,0"
+                                    <TextBlock Text="{Binding PlanPercent}"
+                                               Style="{StaticResource TypeNumeral}"
+                                               Foreground="{Binding WorldInk}"
+                                               Margin="{StaticResource ThicknessL0T8R0B0}" />
+                                    <TextBlock Text="{Binding Note}"
+                                               Style="{StaticResource TypeInput}"
+                                               Foreground="{Binding WorldInk}"
+                                               Opacity="0.8"
+                                               TextWrapping="Wrap"
+                                               Margin="{StaticResource ThicknessL0T12R0B0}" />
+                                    <Button Content="Open recap"
+                                            Style="{StaticResource TypeComparison}"
+                                            Foreground="{Binding WorldInk}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Padding="{StaticResource ThicknessS0}"
+                                            Margin="{StaticResource ThicknessL0T16R0B0}"
                                             Cursor="Hand" HorizontalAlignment="Left"
                                             Click="OpenRecap_Click" />
                                 </StackPanel>
@@ -60,44 +79,71 @@
                 </ItemsControl>
 
                 <!-- One-on-one card (plum world, with date picker) -->
-                <Border x:Name="OneOnOneCard" Background="#4B2A66" CornerRadius="12" Padding="20"
-                        Margin="0,0,0,16">
+                <Border x:Name="OneOnOneCard"
+                        Background="{StaticResource ColorWorldPlum}"
+                        CornerRadius="{StaticResource RadiusControl}"
+                        Padding="{StaticResource ThicknessS20}"
+                        Margin="{StaticResource ThicknessL0T0R0B16}">
                     <StackPanel>
-                        <TextBlock Text="Since your last 1:1" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="#FFFFFF" Margin="0,0,0,4" />
-                        <Border Background="{StaticResource Border}" CornerRadius="6" Padding="8,4">
-                            <TextBox x:Name="OneOnOneDate" FontSize="13" Foreground="#FFFFFF"
-                                     Background="Transparent" BorderThickness="0"
+                        <TextBlock Text="Since your last 1:1"
+                                   Style="{StaticResource TypeLabel}"
+                                   Foreground="{StaticResource ColorInk}"
+                                   Margin="{StaticResource ThicknessL0T0R0B4}" />
+                        <Border Background="{StaticResource ColorLine}"
+                                CornerRadius="{StaticResource Radius6}"
+                                Padding="{StaticResource ThicknessL8T4R8B4}">
+                            <TextBox x:Name="OneOnOneDate"
+                                     Style="{StaticResource TypeInput}"
+                                     Foreground="{StaticResource ColorInk}"
+                                     Background="Transparent"
+                                     BorderThickness="0"
                                      Tag="Date of your last 1:1" />
                         </Border>
-                        <TextBlock x:Name="OneOnOneNote" FontSize="13" Foreground="#FFFFFF" Opacity="0.8"
-                                   TextWrapping="Wrap" Margin="0,12,0,0" />
-                        <Button Content="Open recap" FontSize="12" FontWeight="SemiBold"
-                                Foreground="#FFFFFF" Background="Transparent"
-                                BorderThickness="0" Padding="0" Margin="0,16,0,0"
+                        <TextBlock x:Name="OneOnOneNote"
+                                   Style="{StaticResource TypeInput}"
+                                   Foreground="{StaticResource ColorInk}"
+                                   Opacity="0.8"
+                                   TextWrapping="Wrap"
+                                   Margin="{StaticResource ThicknessL0T12R0B0}" />
+                        <Button Content="Open recap"
+                                Style="{StaticResource TypeComparison}"
+                                Foreground="{StaticResource ColorInk}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Padding="{StaticResource ThicknessS0}"
+                                Margin="{StaticResource ThicknessL0T16R0B0}"
                                 Cursor="Hand" HorizontalAlignment="Left" Click="OpenRecap_Click" />
                     </StackPanel>
                 </Border>
 
                 <!-- Earlier recaps -->
-                <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="16"
-                        Margin="0,0,0,16">
+                <Border Background="{StaticResource ColorCard}"
+                        CornerRadius="{StaticResource RadiusControl}"
+                        Padding="{StaticResource ThicknessS16}"
+                        Margin="{StaticResource ThicknessL0T0R0B16}">
                     <StackPanel>
-                        <TextBlock Text="Earlier" FontSize="11" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
+                        <TextBlock Text="Earlier"
+                                   Style="{StaticResource TypeLabel}"
+                                   Foreground="{StaticResource ColorInk2}"
+                                   Margin="{StaticResource ThicknessL0T0R0B8}" />
                         <ItemsControl x:Name="EarlierRecaps">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="Transparent" Padding="12" CornerRadius="8" Margin="0,0,0,4">
+                                    <Border Background="Transparent"
+                                            Padding="{StaticResource ThicknessS12}"
+                                            CornerRadius="{StaticResource RadiusSmall}"
+                                            Margin="{StaticResource ThicknessL0T0R0B4}">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="13"
-                                                       Foreground="{StaticResource TextPrimary}" />
-                                            <TextBlock Grid.Column="1" Text="{Binding Span}" FontSize="11"
-                                                       Foreground="{StaticResource TextTertiary}" />
+                                            <TextBlock Grid.Column="0" Text="{Binding Name}"
+                                                       Style="{StaticResource TypeInput}"
+                                                       Foreground="{StaticResource ColorInk}" />
+                                            <TextBlock Grid.Column="1" Text="{Binding Span}"
+                                                       Style="{StaticResource TypeComparison}"
+                                                       Foreground="{StaticResource ColorInk3}" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -110,20 +156,35 @@
         </ScrollViewer>
 
         <!-- StoryView overlay (opens when a recap is selected) -->
-        <Border x:Name="StoryOverlay" Background="#00000080" Visibility="Collapsed"
-                Panel.ZIndex="100">
-            <Border Background="{StaticResource Surface}" CornerRadius="12" Padding="24"
-                    Width="600" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Border x:Name="StoryOverlay"
+                        Background="{StaticResource ColorOverlay}"
+                        Visibility="Collapsed"
+                        Panel.ZIndex="100">
+                    <Border Background="{StaticResource ColorCard}"
+                            CornerRadius="{StaticResource RadiusControl}"
+                            Padding="{StaticResource ThicknessS24}"
+                            Width="{StaticResource SizeStoryWidth}" Height="{StaticResource SizeStoryHeight}"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
-                    <TextBlock Text="Recap story" FontSize="11" FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondary}" Margin="0,0,0,8" />
-                    <TextBlock x:Name="StoryTitle" FontSize="20" FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimary}" />
-                    <TextBlock x:Name="StoryBody" FontSize="14" Foreground="{StaticResource TextPrimary}"
-                               TextWrapping="Wrap" Margin="0,12,0,0" />
-                    <Button Content="Close" FontSize="12" FontWeight="SemiBold"
-                            Foreground="{StaticResource AccentColor}" Background="Transparent"
-                            BorderThickness="0" Padding="0" Margin="0,16,0,0"
+                    <TextBlock Text="Recap story"
+                               Style="{StaticResource TypeLabel}"
+                               Foreground="{StaticResource ColorInk2}"
+                               Margin="{StaticResource ThicknessL0T0R0B8}" />
+                    <TextBlock x:Name="StoryTitle"
+                               Style="{StaticResource TypeSection}"
+                               Foreground="{StaticResource ColorInk}" />
+                    <TextBlock x:Name="StoryBody"
+                               Style="{StaticResource TypeBody}"
+                               Foreground="{StaticResource ColorInk}"
+                               TextWrapping="Wrap"
+                               Margin="{StaticResource ThicknessL0T12R0B0}" />
+                    <Button Content="Close"
+                            Style="{StaticResource TypeComparison}"
+                            Foreground="{StaticResource ColorAccent}"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="{StaticResource ThicknessS0}"
+                            Margin="{StaticResource ThicknessL0T16R0B0}"
                             Cursor="Hand" HorizontalAlignment="Left" Click="CloseStory_Click" />
                 </StackPanel>
             </Border>
